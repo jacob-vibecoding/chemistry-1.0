@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChemVerse Ultimate v3.0 — Bảng Tuần Hoàn & Phòng Thí Nghiệm Hóa Học 3D</title>
+<style>
+  :root {
+    --bg: #040711;
+    --bg-card: rgba(13, 20, 38, 0.78);
+    --bg-card-solid: #0b1224;
+    --bg-input: rgba(2, 6, 23, 0.88);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-bright: rgba(56, 189, 248, 0.5);
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-3: #22d3ee;
+    --proton: #ef4444;
+    --neutron: #94a3b8;
+    --electron: #22d3ee;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f43f5e;
+    --header-bg: rgba(4, 7, 17, 0.88);
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+  }
+  [data-theme="cyber"] {
+    --bg: #05020f;
+    --bg-card: rgba(16, 8, 36, 0.82);
+    --bg-card-solid: #100824;
+    --bg-input: rgba(8, 3, 20, 0.9);
+    --border: rgba(217, 70, 239, 0.25);
+    --border-bright: rgba(34, 211, 238, 0.6);
+    --text: #fdf4ff;
+    --text-dim: #c084fc;
+    --accent: #22d3ee;
+    --accent-2: #e879f9;
+    --accent-3: #f472b6;
+    --header-bg: rgba(7, 2, 20, 0.9);
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.88);
+    --bg-card-solid: #ffffff;
+    --bg-input: #ffffff;
+    --border: rgba(15, 23, 42, 0.14);
+    --border-bright: rgba(2, 132, 199, 0.55);
+    --text: #0f172a;
+    --text-dim: #475569;
+    --accent: #0284c7;
+    --accent-2: #6366f1;
+    --accent-3: #0891b2;
+    --header-bg: rgba(248, 250, 252, 0.92);
+    --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 14%, rgba(129, 140, 248, 0.14), transparent 40%),
+      radial-gradient(circle at 50% 94%, rgba(192, 132, 252, 0.1), transparent 46%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  [data-theme="cyber"] body::before {
+    background:
+      radial-gradient(circle at 12% 12%, rgba(34, 211, 238, 0.18), transparent 38%),
+      radial-gradient(circle at 86% 18%, rgba(232, 121, 249, 0.18), transparent 40%),
+      radial-gradient(circle at 50% 92%, rgba(244, 114, 182, 0.14), transparent 44%);
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+  }
+  .header-inner {
+    max-width: 1700px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-logo {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1, #a855f7);
+    display: grid; place-items: center;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.42);
+    font-size: 20px;
+    color: #fff;
+  }
+  .brand h1 { font-size: 16.5px; letter-spacing: 0.3px; }
+  .brand p { font-size: 10.5px; color: var(--text-dim); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .kbd-hint kbd {
+    background: rgba(56,189,248,0.16);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+  }
+  .theme-switch {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .theme-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(129,140,248,0.28));
+    color: var(--text);
+  }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 4px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  nav.tabs::-webkit-scrollbar { height: 5px; }
+  nav.tabs::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    padding: 6.5px 10.5px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(148,163,184,0.12); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.25));
+    color: var(--text);
+    border-color: var(--border-bright);
+  }
+  .tab-btn.new-tag::after {
+    content: "NEW";
+    font-size: 8.5px;
+    font-weight: 800;
+    margin-left: 4px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(52, 211, 153, 0.22);
+    color: var(--ok);
+    vertical-align: middle;
+  }
+
+  main { max-width: 1700px; margin: 0 auto; padding: 15px 14px 72px; }
+  .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+  }
+  .controls-grid { display: flex; flex-direction: column; gap: 10px; }
+  .controls-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; justify-content: space-between; }
+
+  .search-wrap { position: relative; flex: 1 1 220px; max-width: 340px; }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 13px; pointer-events: none; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .chip-label { font-size: 10.5px; color: var(--text-dim); font-weight: 700; margin-right: 3px; text-transform: uppercase; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4.5px 9.5px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-dim);
+    transition: all 0.15s;
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .chip.active { color: var(--text); background: rgba(56, 189, 248, 0.22); border-color: var(--accent); }
+
+  select.ui-select, input.ui-input {
+    padding: 7.5px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-input); color: var(--text); font-size: 12.5px; outline: none;
+  }
+  select.ui-select:focus, input.ui-input:focus { border-color: var(--accent); }
+
+  .btn-sm {
+    padding: 6.5px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg-input); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-sm:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn-sm.active { background: rgba(56, 189, 248, 0.24); border-color: var(--accent); }
+
+  .primary-btn {
+    padding: 9px 16px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
+    transition: filter 0.15s, transform 0.15s;
+  }
+  .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+  .heatmap-legend { display: none; align-items: center; gap: 10px; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .heatmap-legend.show { display: flex; }
+  .hm-bar { flex: 1; max-width: 240px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #22d3ee, #34d399, #fbbf24, #f43f5e); }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 200;
+    background: var(--bg-card-solid); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 15px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5); opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* PERIODIC TABLE */
+  .ptable-scroll { width: 100%; overflow-x: auto; padding-bottom: 10px; }
+  .ptable {
+    display: grid; grid-template-columns: repeat(18, minmax(62px, 1fr));
+    grid-auto-rows: 76px; gap: 5px; min-width: 1200px;
+  }
+  .el-cell {
+    position: relative; border-radius: 10px; background: var(--bg-card);
+    border: 1px solid var(--border); padding: 5px 5px 4px; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.18s ease, border-color 0.14s ease;
+    overflow: hidden;
+  }
+  .el-cell::before {
+    content: ""; position: absolute; inset: 0;
+    border-top: 3px solid var(--cell-color, #38bdf8);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cell-color, #38bdf8) 22%, transparent), transparent 72%);
+    pointer-events: none;
+  }
+  .el-cell.hm-mode { background: var(--hm-bg, rgba(13,20,38,0.85)); border-color: rgba(255,255,255,0.22); }
+  .el-cell.hm-mode::before { opacity: 0; }
+  .el-cell.fav { box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.9); }
+  .el-cell:hover {
+    transform: translateY(-3px) scale(1.07); z-index: 12; border-color: var(--cell-color, #38bdf8);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+  .el-cell.dimmed { opacity: 0.14; filter: grayscale(0.85); }
+  .el-top { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-dim); position: relative; }
+  .el-z { font-weight: 700; color: var(--text); }
+  .el-fav-dot { color: #fbbf24; font-size: 10px; line-height: 1; }
+  .el-sym { font-size: 18.5px; font-weight: 800; line-height: 1.05; color: var(--text); text-align: center; position: relative; }
+  .el-name { font-size: 9px; color: var(--text-dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+  .el-metric { font-size: 9px; color: var(--text-dim); text-align: center; position: relative; font-weight: 600; }
+  .el-cell.hm-mode .el-metric, .el-cell.hm-mode .el-name, .el-cell.hm-mode .el-top, .el-cell.hm-mode .el-sym, .el-cell.hm-mode .el-z { color: rgba(255,255,255,0.96); }
+  .series-placeholder { border-radius: 10px; border: 1px dashed var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9.5px; color: var(--text-dim); text-align: center; }
+  .series-gap { grid-column: 1 / -1; height: 10px; }
+  .series-label { grid-column: 1 / 3; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 11px; font-weight: 700; color: var(--text-dim); }
+
+  /* MODAL */
+  .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 12px; }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 1260px; max-height: 94vh; overflow-y: auto;
+    background: var(--bg-card-solid); border: 1px solid var(--border-bright); border-radius: 20px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.75); display: grid; grid-template-columns: 1.08fr 1fr;
+  }
+  @media (max-width: 960px) { .modal { grid-template-columns: 1fr; } }
+  .modal-left { padding: 15px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 960px) { .modal-left { border-right: none; border-bottom: 1px solid var(--border); } }
+
+  .viewer-box { position: relative; width: 100%; height: 340px; border-radius: 16px; background: radial-gradient(circle at center, #0e172c 0%, #02050f 100%); border: 1px solid rgba(56, 189, 248, 0.25); overflow: hidden; }
+  #atomCanvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #atomCanvas:active { cursor: grabbing; }
+  .viewer-hud { position: absolute; top: 9px; left: 9px; right: 9px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; flex-wrap: wrap; }
+  .hud-badge { background: rgba(2, 6, 23, 0.82); border: 1px solid rgba(148,163,184,0.28); padding: 4px 9px; border-radius: 9px; font-size: 11px; color: #e2e8f0; }
+  .viewer-controls { position: absolute; bottom: 9px; left: 9px; right: 9px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .v-btn { border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: #e2e8f0; padding: 5px 8.5px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  [data-theme="light"] .modal .v-btn { background: #e2e8f0; color: #0f172a; }
+  .v-btn:hover { border-color: var(--accent); }
+  .v-btn.active { background: rgba(56, 189, 248, 0.28); border-color: var(--accent); color: #fff; }
+  [data-theme="light"] .modal .v-btn.active { color: #0284c7; }
+
+  .sandbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .sb-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 8px; text-align: center; }
+  .sb-box .label { font-size: 10.5px; color: var(--text-dim); display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .sb-box .val { font-size: 18px; font-weight: 800; margin: 2px 0; }
+  .sb-btns { display: flex; justify-content: center; gap: 6px; }
+  .sb-btns button { width: 26px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-weight: 700; cursor: pointer; }
+  .p-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .modal-right { padding: 15px 18px 20px; display: flex; flex-direction: column; gap: 11px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .el-hero { display: flex; align-items: center; gap: 12px; }
+  .el-hero-sym { width: 60px; height: 60px; border-radius: 15px; display: grid; place-items: center; font-size: 25px; font-weight: 800; border: 2px solid var(--cat-color, #38bdf8); background: color-mix(in srgb, var(--cat-color, #38bdf8) 18%, transparent); }
+  .close-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); font-size: 18px; cursor: pointer; }
+  .cat-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-top: 4px; background: color-mix(in srgb, var(--cat-color, #38bdf8) 20%, transparent); color: var(--cat-color, #38bdf8); border: 1px solid color-mix(in srgb, var(--cat-color, #38bdf8) 40%, transparent); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6.5px; }
+  .info-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; }
+  .info-item .k { font-size: 10px; color: var(--text-dim); }
+  .info-item .v { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .section-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+  .section-title { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 7px; }
+  .iso-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .iso-btn { border: 1px solid var(--border); background: var(--bg-card); color: var(--text); padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .iso-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); }
+  .iso-detail { margin-top: 7px; font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .shell-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .shell-pill { font-size: 11px; padding: 3px 8px; border-radius: 7px; background: rgba(34, 211, 238, 0.14); border: 1px solid rgba(34, 211, 238, 0.35); color: var(--accent-3); font-weight: 600; }
+
+  /* TABLES & CHARTS */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .data-table th { color: var(--accent); font-size: 11.5px; text-transform: uppercase; }
+  .table-scroll { overflow-x: auto; }
+  .bar-bg { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .cmp-selectors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .cmp-selectors { grid-template-columns: 1fr; } }
+
+  .hb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .sol-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+  .sol-table th, .sol-table td { padding: 7px 6px; border: 1px solid var(--border); text-align: center; }
+  .sol-table th { background: rgba(56,189,248,0.12); color: var(--accent); }
+  .sol-T { background: rgba(52, 211, 153, 0.2); color: var(--ok); font-weight: 700; }
+  .sol-K { background: rgba(244, 63, 94, 0.2); color: var(--bad); font-weight: 700; }
+  .sol-I { background: rgba(251, 191, 36, 0.18); color: var(--warn); font-weight: 700; }
+  .sol-P { background: rgba(148, 163, 184, 0.16); color: var(--text-dim); font-weight: 700; }
+
+  .trend-wrap { width: 100%; height: 400px; position: relative; background: #020617; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  #trendCanvas, #decayLabCanvas, #thermoCanvas, #specCanvas, #modalSpecCanvas { width: 100%; height: 100%; display: block; }
+
+  /* BOND / LEWIS TAB */
+  .bond-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+  @media (max-width: 900px) { .bond-grid { grid-template-columns: 1fr; } }
+  #bondCanvas { width: 100%; height: 320px; border-radius: 14px; background: radial-gradient(circle at center, #0e172c, #02050f); border: 1px solid var(--border); display: block; }
+  .lewis-card { background: var(--bg-input); border: 1px solid var(--border-bright); border-radius: 14px; padding: 16px; text-align: center; font-family: Consolas, monospace; font-size: 24px; letter-spacing: 2px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+
+  /* AUFBAU ORBITAL BOXES */
+  .subshell-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 9px; margin-top: 10px; }
+  .sub-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 8px; }
+  .sub-card.valence { border-color: rgba(251, 191, 36, 0.75); box-shadow: 0 0 12px rgba(251,191,36,0.16); }
+  .sub-title { font-size: 11.5px; font-weight: 700; color: var(--accent); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .boxes { display: flex; gap: 4px; flex-wrap: wrap; }
+  .orb-box { width: 28px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--accent-3); letter-spacing: -1px; }
+
+  /* LAB GRID */
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .lab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+
+  /* SPECTRA */
+  .flame-swatch {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.28);
+    flex-shrink: 0;
+  }
+
+  /* QUIZ */
+  .quiz-box { max-width: 720px; margin: 0 auto; text-align: center; }
+  .quiz-stats { display: flex; justify-content: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .quiz-stat { background: var(--bg-input); border: 1px solid var(--border); padding: 7px 13px; border-radius: 12px; font-size: 12.5px; }
+  .quiz-q { font-size: 18px; font-weight: 700; margin: 14px 0 16px; line-height: 1.5; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .quiz-opts { grid-template-columns: 1fr; } }
+  .quiz-opt { padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+  .quiz-opt.correct { background: rgba(52, 211, 153, 0.25); border-color: var(--ok); color: var(--ok); }
+  .quiz-opt.wrong { background: rgba(244, 63, 94, 0.25); border-color: var(--bad); color: var(--bad); }
+
+  /* LE CHATELIER BADGE */
+  .shift-banner {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* v3.1 quality-of-life and accessibility upgrades */
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .skip-link { position:fixed; left:12px; top:-60px; z-index:1000; padding:10px 14px; border-radius:9px; background:var(--accent); color:#00111c; font-weight:800; }
+  .skip-link:focus { top:12px; }
+  .utility-btn { border:1px solid var(--border); background:var(--bg-input); color:var(--text); border-radius:9px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer; }
+  .utility-btn:hover { border-color:var(--accent); }
+  .utility-backdrop { display:none; position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.72); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px; }
+  .utility-backdrop.open { display:flex; }
+  .utility-dialog { width:min(560px,100%); max-height:85vh; overflow:auto; background:var(--bg-card-solid); border:1px solid var(--border-bright); border-radius:18px; padding:20px; box-shadow:var(--shadow); }
+  .utility-dialog h2 { font-size:19px; margin-bottom:8px; }
+  .utility-dialog p,.utility-dialog li { color:var(--text-dim); font-size:12.5px; line-height:1.65; }
+  .utility-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .utility-actions button { border:1px solid var(--border); background:var(--bg-input); color:var(--text); border-radius:9px; padding:9px 12px; font-weight:700; cursor:pointer; }
+  .utility-actions button.primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#06111d; border:0; }
+  .utility-actions button.danger { border-color:var(--bad); color:var(--bad); }
+  .utility-note { padding:10px 12px; border:1px solid var(--border); border-radius:10px; margin-top:10px; }
+  @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến nội dung chính</a>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-logo">⚛</div>
+        <div>
+          <h1>ChemVerse Ultimate <span style="font-size:11px;color:var(--accent);font-weight:800;">v3.0</span></h1>
+          <p>118 Nguyên Tố • 3D Atom • Quang Phổ • Nhiệt Động • Le Chatelier • Phòng Thí Nghiệm</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="kbd-hint"><kbd>/</kbd> Tìm kiếm nhanh</span>
+        <span class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> Đổi nguyên tố</span>
+        <button class="utility-btn" id="openUtilities" type="button" aria-haspopup="dialog">⚙ Dữ liệu &amp; trợ giúp</button>
+        <div class="theme-switch" role="group" aria-label="Chọn giao diện">
+          <button class="theme-btn active" data-theme-set="dark">Dark</button>
+          <button class="theme-btn" data-theme-set="cyber">Cyber</button>
+          <button class="theme-btn" data-theme-set="light">Light</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="ptable">Bảng Tuần Hoàn</button>
+      <button class="tab-btn" data-tab="bond">Liên Kết &amp; Lewis</button>
+      <button class="tab-btn" data-tab="aufbau">Cấu Hình &amp; Năng Lượng</button>
+      <button class="tab-btn" data-tab="lab">Phân Rã &amp; Mol</button>
+      <button class="tab-btn new-tag" data-tab="thermo">Nhiệt Động &amp; Động Học</button>
+      <button class="tab-btn new-tag" data-tab="spectra">Quang Phổ Phát Xạ</button>
+      <button class="tab-btn new-tag" data-tab="eqm">Cân Bằng &amp; Le Chatelier</button>
+      <button class="tab-btn new-tag" data-tab="const">Hằng Số &amp; Đổi Đơn Vị</button>
+      <button class="tab-btn" data-tab="compare">So Sánh</button>
+      <button class="tab-btn" data-tab="molar">Phân Tử Khối</button>
+      <button class="tab-btn" data-tab="balancer">Cân Bằng PT</button>
+      <button class="tab-btn" data-tab="handbook">Hóa Trị &amp; Tính Tan</button>
+      <button class="tab-btn" data-tab="trends">Biểu Đồ Xu Hướng</button>
+      <button class="tab-btn" data-tab="quiz">Quiz Luyện Tập</button>
+      <button class="tab-btn" data-tab="ph">pH &amp; Chuẩn Độ</button>
+      <button class="tab-btn" data-tab="mol">Phân Tử 3D</button>
+      <button class="tab-btn" data-tab="cell">Pin Điện Hoá</button>
+      <button class="tab-btn" data-tab="org">Hữu Cơ</button>
+      <button class="tab-btn" data-tab="act">Dãy Hoạt Động</button>
+      <button class="tab-btn" data-tab="far">Điện Phân &amp; Pha Loãng</button>
+      <button class="tab-btn" data-tab="card">Thẻ Ghi Nhớ</button>
+    </nav>
+  </div>
+</header>
+
+<main id="mainContent">
+  <!-- TAB 1: PERIODIC TABLE -->
+  <section id="tab-ptable" class="tab-panel active">
+    <div class="card">
+      <div class="controls-grid">
+        <div class="controls-row">
+          <div class="search-wrap">
+            <span>🔍</span>
+            <input id="searchInput" type="text" placeholder="Tìm tên Anh/Việt, ký hiệu (Fe, Au...), Z (1–118)...">
+          </div>
+          <div class="chip-group" id="stateFilters">
+            <span class="chip-label">Trạng thái:</span>
+            <button class="chip active" data-state="all">Tất cả</button>
+            <button class="chip" data-state="Rắn">Rắn</button>
+            <button class="chip" data-state="Lỏng">Lỏng</button>
+            <button class="chip" data-state="Khí">Khí</button>
+          </div>
+          <div class="chip-group">
+            <span class="chip-label">Heatmap:</span>
+            <select id="heatmapSelect" class="ui-select">
+              <option value="none">Mặc định (Nhóm)</option>
+              <option value="z">Số hiệu nguyên tử (Z)</option>
+              <option value="en">Độ âm điện (Pauling)</option>
+              <option value="radius">Bán kính nguyên tử (pm)</option>
+              <option value="ie1">Năng lượng ion hóa IE1 (kJ/mol)</option>
+              <option value="density">Mật độ (g/cm³)</option>
+              <option value="melt">Nhiệt độ nóng chảy (°C)</option>
+              <option value="boil">Nhiệt độ sôi (°C)</option>
+              <option value="mass">Khối lượng nguyên tử (amu)</option>
+            </select>
+          </div>
+          <div class="chip-group">
+            <button class="btn-sm" id="favFilterBtn">☆ Đã lưu (0)</button>
+            <button class="btn-sm" id="exportJsonBtn">Xuất JSON</button>
+            <button class="btn-sm" id="exportCsvBtn">Xuất CSV</button>
+          </div>
+        </div>
+        <div class="chip-group" id="categoryFilters"></div>
+        <div class="heatmap-legend" id="hmLegend">
+          <span id="hmMin">Thấp</span>
+          <div class="hm-bar"></div>
+          <span id="hmMax">Cao</span>
+          <span style="margin-left:auto;color:var(--text);" id="hmTitle"></span>
+        </div>
+      </div>
+    </div>
+    <div class="ptable-scroll">
+      <div class="ptable" id="periodicTable"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CHEMICAL BOND & LEWIS -->
+  <section id="tab-bond" class="tab-panel">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:6px;">Mô Phỏng Liên Kết Hóa Học &amp; Cấu Trúc Lewis</h2>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Chọn 2 nguyên tố hoặc cặp mẫu để tính Δχ (Pauling), phân loại liên kết và xem mô phỏng chuyển/dùng chung electron.</p>
+      <div class="controls-row" style="margin-bottom:10px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="bondEl1" class="ui-select"></select>
+          <span style="font-weight:800;color:var(--accent);">+</span>
+          <select id="bondEl2" class="ui-select"></select>
+        </div>
+        <div class="chip-group" id="bondPresets"></div>
+      </div>
+      <div class="bond-grid">
+        <div>
+          <canvas id="bondCanvas"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="lewis-card" id="lewisDiagram"></div>
+          <div class="info-grid" id="bondMetrics"></div>
+          <div class="section-box">
+            <div class="section-title">Giải thích cơ chế liên kết</div>
+            <p id="bondExplain" style="font-size:12.5px;color:var(--text-dim);line-height:1.58;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AUFBAU & ORBITAL BOX -->
+  <section id="tab-aufbau" class="tab-panel">
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:18px;">Cấu Hình Electron Aufbau &amp; Ô Lượng Tử (Hund's Rule)</h2>
+          <p style="font-size:12px;color:var(--text-dim);">Viền vàng đánh dấu phân lớp hóa trị; hỗ trợ ngoại lệ (Cr, Cu, Mo, Ag, Au) và trạng thái ion.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="aufbauEl" class="ui-select"></select>
+          <select id="aufbauCharge" class="ui-select">
+            <option value="-3">Ion 3- (nhận 3e)</option>
+            <option value="-2">Ion 2- (nhận 2e)</option>
+            <option value="-1">Ion 1- (nhận 1e)</option>
+            <option value="0" selected>Trung hòa (0)</option>
+            <option value="1">Ion 1+ (nhường 1e)</option>
+            <option value="2">Ion 2+ (nhường 2e)</option>
+            <option value="3">Ion 3+ (nhường 3e)</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-box" id="aufbauSummary"></div>
+      <div class="subshell-grid" id="aufbauBoxes"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: STOICHIOMETRY, GAS & DECAY LAB -->
+  <section id="tab-lab" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h3 class="section-title">Mol — Khối Lượng — Thể Tích (STP)</h3>
+        <div class="lab-row">
+          <div><label style="font-size:11px;color:var(--text-dim);">M (g/mol)</label><input id="molM" class="ui-input" style="width:100%;" type="number" step="0.01" value="18.015"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">Số mol n (mol)</label><input id="molN" class="ui-input" style="width:100%;" type="number" step="0.01" value="2"></div>
+        </div>
+        <div id="molRes" class="section-box" style="font-size:13px;line-height:1.7;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Khí Lý Tưởng PV = nRT</h3>
+        <div class="lab-row">
+          <div><label style="font-size:11px;color:var(--text-dim);">n (mol)</label><input id="gasN" class="ui-input" style="width:100%;" type="number" step="0.01" value="1"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">T (K)</label><input id="gasT" class="ui-input" style="width:100%;" type="number" step="0.1" value="298.15"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">V (Lít)</label><input id="gasV" class="ui-input" style="width:100%;" type="number" step="0.01" value="24.47"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">Tính biến</label>
+            <select id="gasSolve" class="ui-select" style="width:100%;">
+              <option value="P">Tính Áp suất P (atm)</option>
+              <option value="V">Tính Thể tích V (L)</option>
+              <option value="T">Tính Nhiệt độ T (K)</option>
+            </select>
+          </div>
+        </div>
+        <div id="gasRes" class="section-box" style="font-size:13px;line-height:1.7;"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1;">
+        <h3 class="section-title">Phân Rã Phóng Xạ N(t) = N₀ · (1/2)^(t / T½)</h3>
+        <div class="controls-row" style="margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label style="font-size:11.5px;color:var(--text-dim);">N₀:</label><input id="decN0" class="ui-input" style="width:95px;" type="number" value="1000">
+            <label style="font-size:11.5px;color:var(--text-dim);">T½ (năm):</label><input id="decHalf" class="ui-input" style="width:95px;" type="number" step="0.1" value="5730">
+            <label style="font-size:11.5px;color:var(--text-dim);">t (năm):</label><input id="decT" class="ui-input" style="width:105px;" type="number" step="100" value="11460">
+          </div>
+          <div id="decSummary" style="font-size:13px;font-weight:700;color:var(--ok);"></div>
+        </div>
+        <div class="trend-wrap" style="height:280px;"><canvas id="decayLabCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: THERMODYNAMICS & KINETICS -->
+  <section id="tab-thermo" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h3 class="section-title">Năng Lượng Tự Do Gibbs: ΔG = ΔH − T·ΔS</h3>
+        <div class="chip-group" style="margin-bottom:10px;" id="hessPresets"></div>
+        <div class="lab-row">
+          <div><label style="font-size:11px;color:var(--text-dim);">ΔH (kJ/mol)</label><input id="thH" class="ui-input" style="width:100%;" type="number" step="0.5" value="-92.4"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">ΔS (J/(mol·K))</label><input id="thS" class="ui-input" style="width:100%;" type="number" step="1" value="-198.8"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11.5px;color:var(--text-dim);display:flex;justify-content:space-between;">
+            <span>Nhiệt độ T: <b id="thTLabel" style="color:var(--accent);">298 K (24.9 °C)</b></span>
+            <span>100 K → 1200 K</span>
+          </label>
+          <input id="thT" type="range" min="100" max="1200" step="1" value="298" style="width:100%;">
+        </div>
+        <div id="thRes" class="section-box" style="font-size:13px;line-height:1.7;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Động Học Arrhenius: k = A · e^(−Ea / RT)</h3>
+        <div class="lab-row">
+          <div><label style="font-size:11px;color:var(--text-dim);">Hệ số A (s⁻¹)</label><input id="arrA" class="ui-input" style="width:100%;" type="number" step="any" value="1e11"></div>
+          <div><label style="font-size:11px;color:var(--text-dim);">Ea (kJ/mol)</label><input id="arrEa" class="ui-input" style="width:100%;" type="number" step="1" value="65"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11.5px;color:var(--text-dim);display:flex;justify-content:space-between;">
+            <span>Nhiệt độ T: <b id="arrTLabel" style="color:var(--accent);">298 K (24.9 °C)</b></span>
+            <span>200 K → 900 K</span>
+          </label>
+          <input id="arrT" type="range" min="200" max="900" step="1" value="298" style="width:100%;">
+        </div>
+        <div id="arrRes" class="section-box" style="font-size:13px;line-height:1.7;"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1;">
+        <h3 class="section-title">Đồ Thị ΔG(T) theo Nhiệt Độ T (100 K → 1200 K)</h3>
+        <div class="trend-wrap" style="height:260px;"><canvas id="thermoCanvas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: EMISSION SPECTRA -->
+  <section id="tab-spectra" class="tab-panel">
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:18px;">Quang Phổ Phát Xạ Nguyên Tử (380 nm – 750 nm)</h2>
+          <p style="font-size:12px;color:var(--text-dim);">Chọn nguyên tố để xem các vạch quang phổ phát xạ đặc trưng và màu ngọn lửa (flame test).</p>
+        </div>
+        <div class="chip-group" id="specChips"></div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="flame-swatch" id="flameSwatch" title="Màu ngọn lửa"></div>
+        <div id="specMeta" style="font-size:13px;line-height:1.65;"></div>
+      </div>
+      <div class="trend-wrap" style="height:170px;"><canvas id="specCanvas"></canvas></div>
+      <div class="table-scroll" style="margin-top:12px;" id="specLinesTable"></div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: CHEMICAL EQUILIBRIUM & LE CHATELIER -->
+  <section id="tab-eqm" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h3 class="section-title">Tính Thương Số Phản Ứng Qc &amp; So Sánh Kc</h3>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">Phản ứng tổng quát: <b>aA + bB ⇌ cC + dD</b></p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+          <div><label style="font-size:10.5px;color:var(--text-dim);">a</label><input id="eqA" class="ui-input" style="width:100%;" type="number" min="0" value="1"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">b</label><input id="eqB" class="ui-input" style="width:100%;" type="number" min="0" value="3"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">c</label><input id="eqC" class="ui-input" style="width:100%;" type="number" min="0" value="2"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">d</label><input id="eqD" class="ui-input" style="width:100%;" type="number" min="0" value="0"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;">
+          <div><label style="font-size:10.5px;color:var(--text-dim);">[A] (M)</label><input id="eqCA" class="ui-input" style="width:100%;" type="number" min="0.0001" step="0.1" value="1.0"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">[B] (M)</label><input id="eqCB" class="ui-input" style="width:100%;" type="number" min="0.0001" step="0.1" value="1.5"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">[C] (M)</label><input id="eqCC" class="ui-input" style="width:100%;" type="number" min="0.0001" step="0.1" value="0.5"></div>
+          <div><label style="font-size:10.5px;color:var(--text-dim);">[D] (M)</label><input id="eqCD" class="ui-input" style="width:100%;" type="number" min="0.0001" step="0.1" value="1.0"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11px;color:var(--text-dim);">Hằng số cân bằng Kc</label>
+          <input id="eqKc" class="ui-input" style="width:100%;" type="number" min="0.00001" step="any" value="0.5">
+        </div>
+        <div id="eqmRes" class="section-box" style="font-size:13px;line-height:1.7;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Mô Phỏng Nguyên Lý Le Chatelier</h3>
+        <div class="lab-row">
+          <div>
+            <label style="font-size:11px;color:var(--text-dim);">Tính chất nhiệt</label>
+            <select id="lcHeat" class="ui-select" style="width:100%;">
+              <option value="exo">Tỏa nhiệt (ΔH &lt; 0)</option>
+              <option value="endo">Thu nhiệt (ΔH &gt; 0)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-dim);">So sánh mol khí Δn = n(sau) − n(trước)</label>
+            <select id="lcGas" class="ui-select" style="width:100%;">
+              <option value="-1">Giảm mol khí (Δn &lt; 0, vd: N₂ + 3H₂ ⇌ 2NH₃)</option>
+              <option value="0">Không đổi (Δn = 0, vd: H₂ + I₂ ⇌ 2HI)</option>
+              <option value="1">Tăng mol khí (Δn &gt; 0, vd: N₂O₄ ⇌ 2NO₂)</option>
+            </select>
+          </div>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-dim);margin-bottom:8px;">Bấm một tác động để xem chiều chuyển dịch cân bằng:</p>
+        <div class="chip-group" id="lcButtons">
+          <button class="btn-sm" data-lc="t_up">↑ Tăng nhiệt độ</button>
+          <button class="btn-sm" data-lc="t_dn">↓ Giảm nhiệt độ</button>
+          <button class="btn-sm" data-lc="p_up">↑ Tăng áp suất (↓V)</button>
+          <button class="btn-sm" data-lc="p_dn">↓ Giảm áp suất (↑V)</button>
+          <button class="btn-sm" data-lc="r_up">↑ Thêm chất tham gia</button>
+          <button class="btn-sm" data-lc="p_add">↑ Thêm sản phẩm</button>
+          <button class="btn-sm" data-lc="cat">Thêm chất xúc tác</button>
+        </div>
+        <div class="shift-banner" id="lcResult">Chọn một tác động ở trên để phân tích chuyển dịch cân bằng.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW TAB: CONSTANTS & CONVERTERS -->
+  <section id="tab-const" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h3 class="section-title">Chuyển Đổi Đơn Vị Nhanh</h3>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11px;color:var(--text-dim);">Áp suất (nhập atm)</label>
+          <input id="convP" class="ui-input" style="width:100%;margin-top:4px;" type="number" step="any" value="1">
+          <div id="convPRes" style="font-size:12.5px;color:var(--text-dim);margin-top:5px;line-height:1.6;"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:11px;color:var(--text-dim);">Nhiệt độ (nhập °C)</label>
+          <input id="convT" class="ui-input" style="width:100%;margin-top:4px;" type="number" step="any" value="25">
+          <div id="convTRes" style="font-size:12.5px;color:var(--text-dim);margin-top:5px;line-height:1.6;"></div>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text-dim);">Năng lượng (nhập kJ)</label>
+          <input id="convE" class="ui-input" style="width:100%;margin-top:4px;" type="number" step="any" value="1">
+          <div id="convERes" style="font-size:12.5px;color:var(--text-dim);margin-top:5px;line-height:1.6;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Hằng Số Vật Lý &amp; Hóa Học Cơ Bản</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Ký hiệu</th><th>Tên gọi</th><th>Giá trị</th></tr></thead>
+            <tbody>
+              <tr><td><b>N<sub>A</sub></b></td><td>Hằng số Avogadro</td><td>6.02214 × 10²³ mol⁻¹</td></tr>
+              <tr><td><b>R</b></td><td>Hằng số khí lý tưởng</td><td>8.31446 J/(mol·K) = 0.08206 L·atm/(mol·K)</td></tr>
+              <tr><td><b>F</b></td><td>Hằng số Faraday</td><td>96485.3 C/mol</td></tr>
+              <tr><td><b>h</b></td><td>Hằng số Planck</td><td>6.62607 × 10⁻³⁴ J·s</td></tr>
+              <tr><td><b>c</b></td><td>Tốc độ ánh sáng</td><td>2.99792 × 10⁸ m/s</td></tr>
+              <tr><td><b>k<sub>B</sub></b></td><td>Hằng số Boltzmann</td><td>1.38065 × 10⁻²³ J/K</td></tr>
+              <tr><td><b>m<sub>e</sub></b></td><td>Khối lượng electron</td><td>9.10938 × 10⁻³¹ kg</td></tr>
+              <tr><td><b>m<sub>p</sub></b></td><td>Khối lượng proton</td><td>1.67262 × 10⁻²⁷ kg</td></tr>
+              <tr><td><b>K<sub>w</sub></b></td><td>Tích số ion của nước (25°C)</td><td>1.0 × 10⁻¹⁴ M²</td></tr>
+              <tr><td><b>V<sub>m</sub></b></td><td>Thể tích mol khí (đkc 25°C, 1 bar)</td><td>24.79 L/mol (STP cũ: 22.4 L/mol)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: COMPARE -->
+  <section id="tab-compare" class="tab-panel">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:6px;">So sánh trực quan 2–3 nguyên tố</h2>
+      <div class="cmp-selectors">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block;margin-bottom:5px;">Nguyên tố 1</label><select id="cmp1" class="ui-select" style="width:100%;"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block;margin-bottom:5px;">Nguyên tố 2</label><select id="cmp2" class="ui-select" style="width:100%;"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block;margin-bottom:5px;">Nguyên tố 3 (tùy chọn)</label><select id="cmp3" class="ui-select" style="width:100%;"></select></div>
+      </div>
+      <div class="table-scroll" id="compareOutput"></div>
+    </div>
+  </section>
+
+  <!-- TAB: MOLAR MASS -->
+  <section id="tab-molar" class="tab-panel">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:6px;">Máy tính Phân tử khối &amp; Thành phần %m</h2>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:12px;">Hỗ trợ dấu ngoặc lồng nhau như <b>Fe2(SO4)3</b>, <b>Ca(OH)2</b>, muối ngậm nước <b>CuSO4.5H2O</b>.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="formulaInput" class="ui-input" style="flex:1;min-width:220px;" type="text" value="CuSO4.5H2O">
+        <button class="primary-btn" id="calcMolarBtn">Tính toán</button>
+      </div>
+      <div class="chip-group" id="sampleFormulas" style="margin-top:10px;"></div>
+      <div id="molarOutput" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB: EQUATION BALANCER -->
+  <section id="tab-balancer" class="tab-panel">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:6px;">Cân Bằng Phương Trình Hóa Học (Đại số tuyến tính BigInt)</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="eqInput" class="ui-input" style="flex:1;min-width:240px;" type="text" value="Fe + O2 -> Fe3O4">
+        <button class="primary-btn" id="balanceBtn">Cân bằng</button>
+      </div>
+      <div class="chip-group" id="sampleEquations" style="margin-top:10px;"></div>
+      <div id="balancerOutput" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB: HANDBOOK & SOLUBILITY -->
+  <section id="tab-handbook" class="tab-panel">
+    <div class="hb-grid">
+      <div class="card">
+        <h3 class="section-title">Hóa trị Kim loại thường gặp</h3>
+        <table class="data-table">
+          <thead><tr><th>Hóa trị</th><th>Nguyên tố</th></tr></thead>
+          <tbody>
+            <tr><td><b>I</b></td><td>Li, Na, K, Ag</td></tr>
+            <tr><td><b>II</b></td><td>Mg, Ca, Ba, Zn, Be</td></tr>
+            <tr><td><b>III</b></td><td>Al, B</td></tr>
+            <tr><td><b>I, II</b></td><td>Cu (đồng), Hg (thủy ngân)</td></tr>
+            <tr><td><b>II, III</b></td><td>Fe (sắt), Cr (crom)</td></tr>
+            <tr><td><b>II, IV</b></td><td>Pb (chì), Sn (thiếc)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Hóa trị Phi kim thường gặp</h3>
+        <table class="data-table">
+          <thead><tr><th>Hóa trị</th><th>Nguyên tố</th></tr></thead>
+          <tbody>
+            <tr><td><b>I</b></td><td>H, F, Cl, Br, I (muối halogenua)</td></tr>
+            <tr><td><b>II</b></td><td>O, S (trong muối sunfua)</td></tr>
+            <tr><td><b>III</b></td><td>N (NH₃), P</td></tr>
+            <tr><td><b>IV</b></td><td>C, Si, S (SO₂)</td></tr>
+            <tr><td><b>V</b></td><td>N (N₂O₅), P (P₂O₅)</td></tr>
+            <tr><td><b>VI</b></td><td>S (SO₃)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Gốc Axit &amp; Bazơ phổ biến</h3>
+        <table class="data-table">
+          <thead><tr><th>Gốc</th><th>Tên gọi</th><th>Hóa trị</th></tr></thead>
+          <tbody>
+            <tr><td><b>–OH</b></td><td>Hiđroxit</td><td>I</td></tr>
+            <tr><td><b>–Cl / –Br / –I</b></td><td>Clorua / Bromua / Iotua</td><td>I</td></tr>
+            <tr><td><b>–NO₃</b></td><td>Nitrat</td><td>I</td></tr>
+            <tr><td><b>–HCO₃</b></td><td>Hiđrocacbonat</td><td>I</td></tr>
+            <tr><td><b>=SO₄</b></td><td>Sunfat</td><td>II</td></tr>
+            <tr><td><b>=SO₃</b></td><td>Sunfit</td><td>II</td></tr>
+            <tr><td><b>=CO₃</b></td><td>Cacbonat</td><td>II</td></tr>
+            <tr><td><b>≡PO₄</b></td><td>Photphat</td><td>III</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="section-title">Dãy hoạt động hóa học của kim loại (Mạnh → Yếu)</h3>
+      <div style="font-size:15px;font-weight:800;letter-spacing:0.6px;line-height:2;">
+        K &gt; Na &gt; Ba &gt; Ca &gt; Mg &gt; Al &gt; Zn &gt; Fe &gt; Ni &gt; Sn &gt; Pb &gt; <span style="color:var(--accent);">(H)</span> &gt; Cu &gt; Hg &gt; Ag &gt; Pt &gt; Au
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="section-title">Bảng tính tan trong nước (25°C)</h3>
+      <div class="table-scroll"><table class="sol-table" id="solubilityTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB: TRENDS -->
+  <section id="tab-trends" class="tab-panel">
+    <div class="card">
+      <div class="controls-row" style="margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:18px;">Biểu Đồ Xu Hướng Tuần Hoàn (Z = 1 → 118)</h2>
+          <p style="font-size:12px;color:var(--text-dim);">Di chuột hoặc chạm vào biểu đồ để xem giá trị từng nguyên tố.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="trendMetric" class="ui-select">
+            <option value="en">Độ âm điện (Pauling)</option>
+            <option value="radius">Bán kính nguyên tử (pm)</option>
+            <option value="ie1">Năng lượng ion hóa IE1 (kJ/mol)</option>
+            <option value="density">Mật độ (g/cm³)</option>
+            <option value="mass">Khối lượng nguyên tử (amu)</option>
+            <option value="melt">Nhiệt độ nóng chảy (°C)</option>
+            <option value="boil">Nhiệt độ sôi (°C)</option>
+          </select>
+          <select id="trendType" class="ui-select">
+            <option value="line">Biểu đồ đường</option>
+            <option value="bar">Biểu đồ cột</option>
+          </select>
+        </div>
+      </div>
+      <div class="trend-wrap"><canvas id="trendCanvas"></canvas></div>
+      <div id="trendTooltip" style="margin-top:8px;font-size:13px;color:var(--accent);min-height:20px;font-weight:600;"></div>
+    </div>
+  </section>
+
+  <!-- TAB: QUIZ -->
+  <section id="tab-quiz" class="tab-panel">
+    <div class="card quiz-box">
+      <h2 style="font-size:20px;margin-bottom:10px;">Quiz Luyện Tập Hóa Học v3.0</h2>
+      <div class="quiz-stats">
+        <div class="quiz-stat">Điểm: <b id="qScore" style="color:var(--ok);">0</b></div>
+        <div class="quiz-stat">Chuỗi: <b id="qStreak" style="color:var(--warn);">0</b></div>
+        <div class="quiz-stat">Đã làm: <b id="qTotal" style="color:var(--accent);">0</b></div>
+        <div class="quiz-stat">Đồng hồ: <b id="qTimer" style="color:#f472b6;">20s</b></div>
+      </div>
+      <div class="chip-group" style="justify-content:center;margin-bottom:8px;" id="quizModes">
+        <button class="chip active" data-mode="mix">Tổng hợp</button>
+        <button class="chip" data-mode="sym">Ký hiệu</button>
+        <button class="chip" data-mode="pn">Proton / Neutron</button>
+        <button class="chip" data-mode="cat">Nhóm nguyên tố</button>
+      </div>
+      <div class="chip-group" style="justify-content:center;margin-bottom:10px;" id="quizDiffs">
+        <button class="chip" data-diff="easy">Dễ (Z≤36)</button>
+        <button class="chip active" data-diff="medium">Vừa (Z≤86)</button>
+        <button class="chip" data-diff="hard">Khó (Z≤118)</button>
+      </div>
+      <div class="quiz-q" id="quizQuestion">Đang tạo câu hỏi...</div>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div id="quizFeedback" style="margin-top:12px;min-height:24px;font-size:13.5px;font-weight:600;"></div>
+      <button class="primary-btn" id="nextQuizBtn" style="margin-top:10px;">Câu tiếp theo →</button>
+      <div class="section-box" style="margin-top:16px;text-align:left;">
+        <div class="section-title">Ôn lại câu trả lời sai (<span id="missedCount">0</span>)</div>
+        <div id="missedList" style="font-size:12.5px;color:var(--text-dim);line-height:1.6;">Chưa có câu sai nào.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: pH -->
+  <section id="tab-ph" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Chuẩn độ axit đơn chức bằng NaOH (25 °C)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Axit</label><select id="phAcid" class="ui-select"><option value="1e7">HCl (mạnh)</option><option value="1.75e-5">CH₃COOH</option><option value="1.77e-4">HCOOH</option><option value="6.8e-4">HF</option><option value="3e-8">HClO</option></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Nồng độ axit (M)</label><input id="phCa" class="ui-input" type="number" min="0" step="any" value="0.1"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Thể tích axit (mL)</label><input id="phVa" class="ui-input" type="number" min="0" step="any" value="25"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Nồng độ NaOH (M)</label><input id="phCb" class="ui-input" type="number" min="0" step="any" value="0.1"></div>
+      </div>
+      <label style="font-size:11px;color:var(--text-dim);display:block">NaOH đã thêm: <b id="phVbText"></b></label>
+      <input id="phVb" type="range" min="0" max="100" step="0.1" value="0" style="width:100%">
+      <div id="phRes" style="font-size:20px;font-weight:800;color:var(--accent);margin:8px 0" aria-live="polite"></div>
+      <canvas id="phCanvas" style="width:100%;height:280px;background:#020617;border-radius:12px;border:1px solid var(--border);"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB: 3D MOLECULES -->
+  <section id="tab-mol" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Hình học phân tử 3D (VSEPR)</div>
+      <div class="chip-group" id="molList" style="margin:10px 0"></div>
+      <canvas id="molCanvas" role="img" aria-label="Mô hình phân tử 3D, kéo để xoay" style="width:100%;height:360px;touch-action:none;cursor:grab;background:radial-gradient(circle at center,#0e172c,#02050f);border-radius:14px;border:1px solid var(--border);"></canvas>
+      <div id="molInfo" style="line-height:1.7;margin-top:10px;" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: GALVANIC CELL -->
+  <section id="tab-cell" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Pin Galvani (Phương trình Nernst ở 25 °C)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Kim loại 1</label><select id="cellA" class="ui-select"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">[ion] (M)</label><input id="cellCa" class="ui-input" type="number" min="0" step="any" value="1" style="width:100px"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Kim loại 2</label><select id="cellB" class="ui-select"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">[ion] (M)</label><input id="cellCb" class="ui-input" type="number" min="0" step="any" value="1" style="width:100px"></div>
+      </div>
+      <div id="cellRes" class="section-box" style="line-height:1.9" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: ORGANIC -->
+  <section id="tab-org" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Dãy đồng đẳng hữu cơ &amp; Phản ứng đốt cháy</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Loại hợp chất</label><select id="orgType" class="ui-select"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Số carbon</label><select id="orgN" class="ui-select"></select></div>
+      </div>
+      <div id="orgRes" class="section-box" style="line-height:1.9" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: ACTIVITY SERIES -->
+  <section id="tab-act" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Phản ứng có xảy ra không?</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Kim loại</label><select id="actM" class="ui-select"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Cho vào</label><select id="actS" class="ui-select"></select></div>
+      </div>
+      <div id="actRes" class="section-box" style="line-height:1.9" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: FARADAY & DILUTION -->
+  <section id="tab-far" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Điện phân (định luật Faraday)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Chất thu được</label><select id="farX" class="ui-select"></select></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Cường độ dòng (A)</label><input id="farI" class="ui-input" type="number" min="0" step="any" value="5"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Thời gian (phút)</label><input id="farT" class="ui-input" type="number" min="0" step="any" value="30"></div>
+      </div>
+      <div id="farRes" class="section-box" style="line-height:1.9" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Pha loãng dung dịch (C₁V₁ = C₂V₂)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Nồng độ đầu (M)</label><input id="dilC1" class="ui-input" type="number" min="0" step="any" value="2"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Thể tích đầu (mL)</label><input id="dilV1" class="ui-input" type="number" min="0" step="any" value="50"></div>
+        <div><label style="font-size:11px;color:var(--text-dim);display:block">Nồng độ cần (M)</label><input id="dilC2" class="ui-input" type="number" min="0" step="any" value="0.5"></div>
+      </div>
+      <div id="dilRes" class="section-box" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: FLASHCARDS -->
+  <section id="tab-card" class="tab-panel">
+    <div class="card" style="text-align:center">
+      <div class="section-title">Thẻ ghi nhớ nguyên tố</div>
+      <select id="cardMax" class="ui-select" aria-label="Phạm vi"><option value="20">20 nguyên tố đầu</option><option value="36">36 nguyên tố đầu</option><option value="86">86 nguyên tố đầu</option><option value="118">Cả 118 nguyên tố</option></select>
+      <p id="cardProg" style="margin:10px 0;color:var(--text-dim);"></p>
+      <button id="cardFace" class="primary-btn" style="display:block;width:100%;max-width:340px;min-height:200px;margin:0 auto;font-size:18px;line-height:1.8"></button>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn-sm" id="cardNo">Chưa nhớ</button><button class="btn-sm" id="cardYes">Đã nhớ</button><button class="btn-sm" id="cardReset">Học lại từ đầu</button></div>
+    </div>
+  </section>
+</main>
+
+
+<!-- APP UTILITIES: BACKUP / RESTORE / HELP -->
+<div class="utility-backdrop" id="utilityBackdrop" role="presentation">
+  <section class="utility-dialog" role="dialog" aria-modal="true" aria-labelledby="utilityTitle" tabindex="-1">
+    <h2 id="utilityTitle">⚙ Dữ liệu &amp; trợ giúp</h2>
+    <p>Quản lý dữ liệu học tập được lưu trên trình duyệt này. Nên xuất bản sao lưu trước khi xóa dữ liệu hoặc đổi thiết bị.</p>
+    <div class="utility-actions">
+      <button class="primary" id="exportBackup" type="button">⬇ Xuất bản sao lưu</button>
+      <button id="importBackup" type="button">⬆ Khôi phục bản sao lưu</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden>
+      <button class="danger" id="clearAppData" type="button">Xóa dữ liệu đã lưu</button>
+    </div>
+    <div class="utility-note">
+      <b style="font-size:12px">Phím tắt</b>
+      <ul style="padding-left:18px;margin-top:6px">
+        <li><b>/</b>: chuyển đến bảng tuần hoàn và tìm kiếm nguyên tố.</li>
+        <li><b>← / →</b>: chuyển nguyên tố trước / sau khi cửa sổ chi tiết đang mở.</li>
+        <li><b>Esc</b>: đóng cửa sổ đang mở.</li>
+        <li><b>?</b>: mở bảng trợ giúp này.</li>
+      </ul>
+    </div>
+    <p class="utility-note">Lưu ý khoa học: các mô phỏng là công cụ học tập gần đúng; một số mô hình (Bohr, VSEPR, khí lý tưởng...) có giả định và giới hạn riêng. Hãy đối chiếu dữ liệu quan trọng với tài liệu học chính thức.</p>
+    <div class="utility-actions" style="justify-content:flex-end"><button id="closeUtilities" type="button">Đóng</button></div>
+  </section>
+</div>
+
+<!-- ELEMENT DETAIL MODAL -->
+<div class="modal-backdrop" id="elModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-left">
+      <div class="viewer-box">
+        <canvas id="atomCanvas"></canvas>
+        <div class="viewer-hud">
+          <div class="hud-badge" id="hudIsotopeLabel">Isotope</div>
+          <div class="hud-badge" id="hudModeLabel">Bohr 3D</div>
+          <div class="hud-badge" id="hudChargeLabel">Trung hòa</div>
+        </div>
+        <div class="viewer-controls">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="v-btn active" id="modeBohrBtn">Bohr 3D</button>
+            <button class="v-btn" id="modeCloudBtn">Đám mây</button>
+            <button class="v-btn" id="modeLobesBtn">Orbital s/p/d/f</button>
+            <button class="v-btn" id="toggleLabelBtn">Nhãn: Bật</button>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="v-btn" id="toggleOrbitBtn">⏸</button>
+            <button class="v-btn" id="resetViewBtn">↺</button>
+            <button class="v-btn" id="zoomOutBtn">−</button>
+            <button class="v-btn" id="zoomInBtn">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Sandbox Override -->
+      <div class="sandbox-grid">
+        <div class="sb-box">
+          <div class="label"><span class="p-dot" style="background:var(--proton)"></span>Proton (p)</div>
+          <div class="val" id="statP" style="color:#f87171;">0</div>
+          <div class="sb-btns"><button id="pMinus">−</button><button id="pPlus">+</button></div>
+        </div>
+        <div class="sb-box">
+          <div class="label"><span class="p-dot" style="background:var(--neutron)"></span>Neutron (n)</div>
+          <div class="val" id="statN" style="color:#cbd5e1;">0</div>
+          <div class="sb-btns"><button id="nMinus">−</button><button id="nPlus">+</button></div>
+        </div>
+        <div class="sb-box">
+          <div class="label"><span class="p-dot" style="background:var(--electron)"></span>Electron (e)</div>
+          <div class="val" id="statE" style="color:#22d3ee;">0</div>
+          <div class="sb-btns"><button id="eMinus">−</button><button id="ePlus">+</button></div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">Đồng vị (Isotopes) — Bấm để đổi hạt nhân 3D</div>
+        <div class="iso-list" id="isoList"></div>
+        <div class="iso-detail" id="isoDetail"></div>
+        <canvas id="isoDecayCanvas" style="width:100%;height:96px;margin-top:8px;border-radius:8px;background:rgba(2,6,23,0.85);border:1px solid var(--border);display:block;"></canvas>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button class="v-btn" id="prevElBtn">← Nguyên tố trước</button>
+        <button class="v-btn" id="quickCompareBtn">⇄ So sánh nhanh</button>
+        <button class="v-btn" id="nextElBtn">Nguyên tố sau →</button>
+      </div>
+    </div>
+
+    <div class="modal-right">
+      <div class="modal-head">
+        <div class="el-hero">
+          <div class="el-hero-sym" id="mSym">H</div>
+          <div>
+            <div style="font-size:11.5px;color:var(--text-dim);" id="mSub">Z = 1 • Chu kỳ 1 • Nhóm 1</div>
+            <h2 style="font-size:21px;" id="mName">Hydrogen</h2>
+            <span class="cat-tag" id="mCat">Phi kim</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="close-btn" id="favModalBtn" title="Lưu yêu thích">☆</button>
+          <button class="close-btn" id="closeModalBtn" title="Đóng">×</button>
+        </div>
+      </div>
+
+      <div class="info-grid" id="mInfoGrid"></div>
+
+      <div class="section-box">
+        <div class="section-title">Cấu hình Electron</div>
+        <div id="mConfig" style="font-family:Consolas,monospace;font-size:13px;color:var(--accent-3);line-height:1.6;"></div>
+        <div class="shell-pills" id="mShells"></div>
+      </div>
+
+      <div class="section-box" id="modalSpecBox" style="display:none;">
+        <div class="section-title">Quang phổ phát xạ đặc trưng (380–750 nm)</div>
+        <div style="height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#000;">
+          <canvas id="modalSpecCanvas"></canvas>
+        </div>
+        <div id="modalFlameText" style="font-size:11.5px;color:var(--text-dim);margin-top:6px;"></div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">Mô tả &amp; Ứng dụng thực tế</div>
+        <p id="mDesc" style="font-size:12.5px;color:var(--text-dim);line-height:1.58;"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== THEME SWITCHER ====================
+try {
+  const st = localStorage.getItem("chemverse_theme_v3");
+  if (st) document.documentElement.setAttribute("data-theme", st);
+} catch (_) {}
+function syncThemeBtns() {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.themeSet === cur));
+}
+document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.setAttribute("data-theme", b.dataset.themeSet);
+  try { localStorage.setItem("chemverse_theme_v3", b.dataset.themeSet); } catch (_) {}
+  syncThemeBtns();
+}));
+syncThemeBtns();
+
+// ==================== DATA (118 ELEMENTS PRESERVED 100%) ====================
+const CATEGORIES = {
+  nonmetal:   { label: "Phi kim",            color: "#34d399" },
+  noble:      { label: "Khí hiếm",           color: "#c084fc" },
+  alkali:     { label: "Kim loại kiềm",      color: "#f43f5e" },
+  alkaline:   { label: "Kim loại kiềm thổ",  color: "#fb923c" },
+  metalloid:  { label: "Á kim",              color: "#a3e635" },
+  halogen:    { label: "Halogen",            color: "#fbbf24" },
+  transition: { label: "KL chuyển tiếp",     color: "#38bdf8" },
+  post:       { label: "Kim loại yếu",       color: "#2dd4bf" },
+  lanthanide: { label: "Lanthanide",         color: "#f472b6" },
+  actinide:   { label: "Actinide",           color: "#e879f9" }
+};
+
+const RAW = [
+  [1,"H","Hiđro","Hydrogen",1.008,"nonmetal",1,1,"s",[1],"I (+1, -1)",2.20,53,1312,"Khí",-259.16,-252.87,0.00008988,"1766","Henry Cavendish","Nguyên tố nhẹ và phổ biến nhất vũ trụ; dùng trong nhiên liệu tên lửa, sản xuất amoniac và pin nhiên liệu."],
+  [2,"He","Heli","Helium",4.0026,"noble",18,1,"s",[2],"0",null,31,2372,"Khí",-272.2,-268.93,0.0001786,"1868","Pierre Janssen","Khí hiếm nhẹ thứ hai, trơ hóa học; dùng làm lạnh nam châm siêu dẫn MRI và khinh khí cầu."],
+  [3,"Li","Liti","Lithium",6.94,"alkali",1,2,"s",[2,1],"I (+1)",0.98,167,520,"Rắn",180.54,1342,0.534,"1817","J. A. Arfwedson","Kim loại nhẹ nhất; thành phần cốt lõi của pin Lithium-ion trên điện thoại, laptop và xe điện."],
+  [4,"Be","Beri","Beryllium",9.0122,"alkaline",2,2,"s",[2,2],"II (+2)",1.57,112,900,"Rắn",1287,2469,1.85,"1798","Louis N. Vauquelin","Kim loại nhẹ, cực cứng; dùng trong hợp kim hàng không vũ trụ và cửa sổ tia X."],
+  [5,"B","Bo","Boron",10.81,"metalloid",13,2,"p",[2,3],"III (+3)",2.04,87,801,"Rắn",2076,3927,2.34,"1808","Gay-Lussac & Thénard","Á kim quan trọng trong thủy tinh borosilicate chịu nhiệt, chất bán dẫn và vật liệu sợi siêu bền."],
+  [6,"C","Cacbon","Carbon",12.011,"nonmetal",14,2,"p",[2,4],"IV, II (+4, +2, -4)",2.55,67,1087,"Rắn",3550,4827,2.267,"Cổ đại","—","Nền tảng của mọi sự sống hữu cơ; tồn tại ở dạng kim cương, than chì, graphene và ống nano."],
+  [7,"N","Nitơ","Nitrogen",14.007,"nonmetal",15,2,"p",[2,5],"III, V (-3, +3, +5)",3.04,56,1402,"Khí",-210.0,-195.79,0.00125,"1772","Daniel Rutherford","Chiếm ~78% khí quyển Trái Đất; dùng sản xuất phân đạm và làm lạnh sâu (nitơ lỏng)."],
+  [8,"O","Oxi","Oxygen",15.999,"nonmetal",16,2,"p",[2,6],"II (-2)",3.44,48,1314,"Khí",-218.79,-182.96,0.001429,"1774","Carl Scheele / J. Priestley","Duy trì sự sống và sự cháy; chiếm ~21% khí quyển và là thành phần chính của nước."],
+  [9,"F","Flo","Fluorine",18.998,"halogen",17,2,"p",[2,7],"I (-1)",3.98,42,1681,"Khí",-219.67,-188.11,0.001696,"1886","Henri Moissan","Nguyên tố có độ âm điện lớn nhất; dùng trong kem đánh răng, nhựa Teflon và công nghiệp hạt nhân."],
+  [10,"Ne","Neon","Neon",20.180,"noble",18,2,"p",[2,8],"0",null,38,2081,"Khí",-248.59,-246.08,0.0009,"1898","William Ramsay","Khí hiếm phát ánh sáng đỏ cam rực rỡ trong đèn quảng cáo neon và laser."],
+  [11,"Na","Natri","Sodium",22.990,"alkali",1,3,"s",[2,8,1],"I (+1)",0.93,190,496,"Rắn",97.79,882.94,0.968,"1807","Humphry Davy","Kim loại kiềm mềm, phản ứng mạnh với nước; tạo nên muối ăn (NaCl) và đèn hơi natri."],
+  [12,"Mg","Magie","Magnesium",24.305,"alkaline",2,3,"s",[2,8,2],"II (+2)",1.31,145,738,"Rắn",650,1091,1.738,"1755","Joseph Black","Kim loại nhẹ dùng trong hợp kim ô tô, máy bay, pháo hoa và trung tâm diệp lục."],
+  [13,"Al","Nhôm","Aluminium",26.982,"post",13,3,"p",[2,8,3],"III (+3)",1.61,118,578,"Rắn",660.32,2519,2.70,"1825","Hans C. Ørsted","Kim loại phổ biến nhất trong vỏ Trái Đất; nhẹ, bền, chống ăn mòn nhờ lớp oxit bảo vệ."],
+  [14,"Si","Silic","Silicon",28.085,"metalloid",14,3,"p",[2,8,4],"IV (+4, -4)",1.90,111,787,"Rắn",1414,3265,2.329,"1824","Jöns J. Berzelius","Trái tim của ngành vi mạch bán dẫn, chip máy tính và pin năng lượng mặt trời."],
+  [15,"P","Photpho","Phosphorus",30.974,"nonmetal",15,3,"p",[2,8,5],"III, V (-3, +3, +5)",2.19,98,1012,"Rắn",44.15,280.5,1.82,"1669","Hennig Brand","Thiết yếu cho ADN, ATP và xương; dùng sản xuất phân bón, que diêm và chất chống cháy."],
+  [16,"S","Lưu huỳnh","Sulfur",32.06,"nonmetal",16,3,"p",[2,8,6],"II, IV, VI (-2, +4, +6)",2.58,88,1000,"Rắn",115.21,444.6,2.07,"Cổ đại","—","Dùng sản xuất axit sunfuric (H₂SO₄), lưu hóa cao su và thuốc bảo vệ thực vật."],
+  [17,"Cl","Clo","Chlorine",35.45,"halogen",17,3,"p",[2,8,7],"I, III, V, VII",3.16,79,1251,"Khí",-101.5,-34.04,0.003214,"1774","Carl W. Scheele","Khí màu vàng lục có mùi hắc; dùng khử trùng nước sạch, nhựa PVC và chất tẩy rửa."],
+  [18,"Ar","Argon","Argon",39.948,"noble",18,3,"p",[2,8,8],"0",null,71,1521,"Khí",-189.34,-185.85,0.001784,"1894","Rayleigh & Ramsay","Chiếm ~0.93% khí quyển; dùng tạo môi trường khí trơ khi hàn và bóng đèn sợi đốt."],
+  [19,"K","Kali","Potassium",39.098,"alkali",1,4,"s",[2,8,8,1],"I (+1)",0.82,243,419,"Rắn",63.5,759,0.862,"1807","Humphry Davy","Cần thiết cho dẫn truyền thần kinh và sự phát triển thực vật; dùng nhiều trong phân bón."],
+  [20,"Ca","Canxi","Calcium",40.078,"alkaline",2,4,"s",[2,8,8,2],"II (+2)",1.00,194,590,"Rắn",842,1484,1.55,"1808","Humphry Davy","Thành phần cấu tạo xương, răng, đá vôi (CaCO₃) và xi măng xây dựng."],
+  [21,"Sc","Scandi","Scandium",44.956,"transition",3,4,"d",[2,8,9,2],"III (+3)",1.36,184,633,"Rắn",1541,2836,2.985,"1879","Lars F. Nilson","Dùng trong hợp kim nhôm-scandi siêu nhẹ cho khung xe đạp cao cấp và hàng không."],
+  [22,"Ti","Titan","Titanium",47.867,"transition",4,4,"d",[2,8,10,2],"IV, III (+4, +3)",1.54,176,659,"Rắn",1668,3287,4.506,"1791","William Gregor","Cứng ngang thép nhưng nhẹ hơn gần một nửa, tương thích sinh học cao."],
+  [23,"V","Vanadi","Vanadium",50.942,"transition",5,4,"d",[2,8,11,2],"V, IV, III, II",1.63,171,651,"Rắn",1910,3407,6.11,"1801","Andrés M. del Río","Dùng tăng độ bền cho thép công cụ, trục xe và pin dòng chảy oxi hóa khử."],
+  [24,"Cr","Crom","Chromium",51.996,"transition",6,4,"d",[2,8,13,1],"III, VI, II",1.66,166,653,"Rắn",1907,2671,7.19,"1797","Louis N. Vauquelin","Thành phần quyết định giúp thép không gỉ (inox) chống ăn mòn."],
+  [25,"Mn","Mangan","Manganese",54.938,"transition",7,4,"d",[2,8,13,2],"II, IV, VII",1.55,161,717,"Rắn",1246,2061,7.21,"1774","Johan G. Gahn","Tăng độ cứng cho thép đường ray, két sắt và dùng trong pin kiềm."],
+  [26,"Fe","Sắt","Iron",55.845,"transition",8,4,"d",[2,8,14,2],"II, III (+2, +3)",1.83,156,762,"Rắn",1538,2862,7.874,"Cổ đại","—","Kim loại trụ cột của nền văn minh nhân loại (thép, xây dựng) và có trong hemoglobin máu."],
+  [27,"Co","Coban","Cobalt",58.933,"transition",9,4,"d",[2,8,15,2],"II, III (+2, +3)",1.88,152,760,"Rắn",1495,2927,8.90,"1735","Georg Brandt","Dùng trong pin Li-ion, siêu hợp kim phản lực, nam châm mạnh và màu xanh coban."],
+  [28,"Ni","Niken","Nickel",58.693,"transition",10,4,"d",[2,8,16,2],"II (+2)",1.91,149,737,"Rắn",1455,2913,8.908,"1751","Axel F. Cronstedt","Chống gỉ tốt; dùng mạ kim loại, đúc tiền xu, làm inox và pin xe điện."],
+  [29,"Cu","Đồng","Copper",63.546,"transition",11,4,"d",[2,8,18,1],"I, II (+1, +2)",1.90,145,745,"Rắn",1084.62,2562,8.96,"Cổ đại","—","Dẫn điện và dẫn nhiệt tuyệt vời; dùng làm dây dẫn điện, động cơ và đồng thau."],
+  [30,"Zn","Kẽm","Zinc",65.38,"transition",12,4,"d",[2,8,18,2],"II (+2)",1.65,142,906,"Rắn",419.53,907,7.14,"1746","Andreas Marggraf","Dùng mạ thép chống gỉ, sản xuất pin và là vi chất thiết yếu."],
+  [31,"Ga","Gali","Gallium",69.723,"post",13,4,"p",[2,8,18,3],"III (+3)",1.81,136,579,"Rắn",29.76,2204,5.91,"1875","Lecoq de Boisbaudran","Tan chảy ngay trên lòng bàn tay; dùng làm đèn LED và bán dẫn GaN."],
+  [32,"Ge","Gemani","Germanium",72.630,"metalloid",14,4,"p",[2,8,18,4],"IV, II (+4, +2)",2.01,125,762,"Rắn",938.25,2833,5.323,"1886","Clemens Winkler","Chất bán dẫn đời đầu cho transistor, cáp quang và ống kính hồng ngoại."],
+  [33,"As","Asen","Arsenic",74.922,"metalloid",15,4,"p",[2,8,18,5],"III, V",2.18,114,947,"Rắn",817,614,5.727,"1250","Albertus Magnus","Á kim nổi tiếng độc tính nhưng ứng dụng quan trọng trong bán dẫn GaAs."],
+  [34,"Se","Selen","Selenium",78.971,"nonmetal",16,4,"p",[2,8,18,6],"II, IV, VI",2.55,103,941,"Rắn",221,685,4.81,"1817","Jöns J. Berzelius","Dẫn điện theo ánh sáng; dùng trong máy photocopy, pin mặt trời và vi chất."],
+  [35,"Br","Brom","Bromine",79.904,"halogen",17,4,"p",[2,8,18,7],"I, III, V",2.96,94,1140,"Lỏng",-7.2,58.8,3.1028,"1826","Antoine Balard","Phi kim duy nhất ở thể lỏng ở nhiệt độ phòng; dùng làm chất chống cháy."],
+  [36,"Kr","Krypton","Krypton",83.798,"noble",18,4,"p",[2,8,18,8],"0, II",3.00,88,1351,"Khí",-157.36,-153.22,0.003749,"1898","Ramsay & Travers","Dùng trong đèn flash tốc độ cao, laser y khoa và kính cách nhiệt."],
+  [37,"Rb","Rubidi","Rubidium",85.468,"alkali",1,5,"s",[2,8,18,8,1],"I (+1)",0.82,265,403,"Rắn",39.31,688,1.532,"1861","Bunsen & Kirchhoff","Dùng trong đồng hồ nguyên tử chính xác cao và nghiên cứu lượng tử."],
+  [38,"Sr","Stronti","Strontium",87.62,"alkaline",2,5,"s",[2,8,18,8,2],"II (+2)",0.95,219,549,"Rắn",777,1382,2.64,"1790","Adair Crawford","Tạo ngọn lửa đỏ rực rỡ trong pháo hoa và đồng hồ nguyên tử quang học."],
+  [39,"Y","Ytri","Yttrium",88.906,"transition",3,5,"d",[2,8,18,9,2],"III (+3)",1.22,212,600,"Rắn",1526,3345,4.472,"1794","Johan Gadolin","Dùng làm phốt pho LED, laser YAG và vật liệu siêu dẫn."],
+  [40,"Zr","Zirconi","Zirconium",91.224,"transition",4,5,"d",[2,8,18,10,2],"IV (+4)",1.33,206,640,"Rắn",1855,4409,6.52,"1789","Martin Klaproth","Ít hấp thụ neutron nên dùng làm vỏ thanh nhiên liệu lò phản ứng hạt nhân."],
+  [41,"Nb","Niobi","Niobium",92.906,"transition",5,5,"d",[2,8,18,12,1],"V, III",1.60,198,652,"Rắn",2477,4744,8.57,"1801","Charles Hatchett","Dùng làm nam châm siêu dẫn trong máy MRI và máy gia tốc LHC."],
+  [42,"Mo","Molipđen","Molybdenum",95.95,"transition",6,5,"d",[2,8,18,13,1],"VI, IV",2.16,190,684,"Rắn",2623,4639,10.28,"1778","Carl W. Scheele","Chịu nhiệt cực tốt, tăng độ bền thép chịu áp lực cao và bôi trơn MoS₂."],
+  [43,"Tc","Tecnexi","Technetium",98,"transition",7,5,"d",[2,8,18,13,2],"VII, IV",1.90,183,702,"Rắn",2157,4265,11.0,"1937","Perrier & Segrè","Nguyên tố nhẹ nhất không có đồng vị bền; Tc-99m dùng trong y học hạt nhân."],
+  [44,"Ru","Rutheni","Ruthenium",101.07,"transition",8,5,"d",[2,8,18,15,1],"III, IV, VIII",2.20,178,710,"Rắn",2334,4150,12.45,"1844","Karl E. Claus","Dùng làm tiếp điểm điện siêu bền, xúc tác hóa học và ổ đĩa cứng."],
+  [45,"Rh","Rođi","Rhodium",102.91,"transition",9,5,"d",[2,8,18,16,1],"III (+3)",2.28,173,720,"Rắn",1964,3695,12.41,"1803","William Wollaston","Kim loại quý cực đắt; dùng làm bộ xúc tác xử lý khí thải ô tô."],
+  [46,"Pd","Paladi","Palladium",106.42,"transition",10,5,"d",[2,8,18,18],"II, IV",2.20,169,804,"Rắn",1554.9,2963,12.023,"1803","William Wollaston","Hấp thụ lượng lớn khí H₂; dùng làm xúc tác hữu cơ và trang sức vàng trắng."],
+  [47,"Ag","Bạc","Silver",107.87,"transition",11,5,"d",[2,8,18,18,1],"I (+1)",1.93,165,731,"Rắn",961.78,2162,10.49,"Cổ đại","—","Kim loại dẫn điện và dẫn nhiệt tốt nhất; dùng làm trang sức, mạch điện tử và gương."],
+  [48,"Cd","Cađimi","Cadmium",112.41,"transition",12,5,"d",[2,8,18,18,2],"II (+2)",1.69,161,868,"Rắn",321.07,767,8.65,"1817","Karl Hermann","Dùng trong pin Ni-Cd, thanh điều khiển lò hạt nhân và pin mặt trời CdTe."],
+  [49,"In","Indi","Indium",114.82,"post",13,5,"p",[2,8,18,18,3],"III (+3)",1.78,156,558,"Rắn",156.60,2072,7.31,"1863","Reich & Richter","Tạo lớp phủ trong suốt dẫn điện ITO cho màn hình cảm ứng."],
+  [50,"Sn","Thiếc","Tin",118.71,"post",14,5,"p",[2,8,18,18,4],"II, IV",1.96,145,709,"Rắn",231.93,2602,7.265,"Cổ đại","—","Dùng làm hợp kim hàn mạch điện tử, tráng hộp thực phẩm và tạo đồng thanh."],
+  [51,"Sb","Antimon","Antimony",121.76,"metalloid",15,5,"p",[2,8,18,18,5],"III, V",2.05,133,834,"Rắn",630.63,1587,6.697,"Cổ đại","—","Dùng làm chất chống cháy cho nhựa, bán dẫn và hợp kim ắc quy chì."],
+  [52,"Te","Telu","Tellurium",127.60,"metalloid",16,5,"p",[2,8,18,18,6],"II, IV, VI",2.10,123,869,"Rắn",449.51,988,6.24,"1782","Franz-Joseph Müller","Dùng trong hợp kim nhiệt điện, đĩa quang ghi lại được và pin mặt trời."],
+  [53,"I","Iot","Iodine",126.90,"halogen",17,5,"p",[2,8,18,18,7],"I, V, VII",2.66,115,1008,"Rắn",113.7,184.3,4.933,"1811","Bernard Courtois","Chất rắn tím thăng hoa thành hơi tím; thiết yếu cho tuyến giáp và sát trùng."],
+  [54,"Xe","Xenon","Xenon",131.29,"noble",18,5,"p",[2,8,18,18,8],"0, II, IV, VI",2.60,108,1170,"Khí",-111.75,-108.1,0.005894,"1898","Ramsay & Travers","Dùng trong đèn pha siêu sáng, động cơ đẩy ion tàu vũ trụ và gây mê."],
+  [55,"Cs","Xesi","Caesium",132.91,"alkali",1,6,"s",[2,8,18,18,8,1],"I (+1)",0.79,298,376,"Rắn",28.5,671,1.93,"1860","Bunsen & Kirchhoff","Định nghĩa chuẩn 1 giây quốc tế thông qua đồng hồ nguyên tử Xesi-133."],
+  [56,"Ba","Bari","Barium",137.33,"alkaline",2,6,"s",[2,8,18,18,8,2],"II (+2)",0.89,253,503,"Rắn",727,1897,3.51,"1808","Humphry Davy","Tạo màu xanh lá trong pháo hoa và chất cản quang X-quang đường tiêu hóa."],
+  [57,"La","Lantan","Lanthanum",138.91,"lanthanide",3,6,"f",[2,8,18,18,9,2],"III (+3)",1.10,195,538,"Rắn",920,3464,6.162,"1839","Carl G. Mosander","Mở đầu họ Lanthanide; dùng làm thấu kính máy ảnh và pin NiMH."],
+  [58,"Ce","Xeri","Cerium",140.12,"lanthanide",3,6,"f",[2,8,18,19,9,2],"III, IV",1.12,185,534,"Rắn",795,3443,6.77,"1803","Berzelius & Klaproth","Dùng làm đá đánh lửa, đánh bóng kính quang học và xúc tác lọc khí thải."],
+  [59,"Pr","Prazeođim","Praseodymium",140.91,"lanthanide",3,6,"f",[2,8,18,21,8,2],"III (+3)",1.13,247,527,"Rắn",935,3520,6.77,"1885","C. Auer von Welsbach","Tạo kính bảo hộ thợ thủy tinh màu vàng lục và nam châm siêu mạnh."],
+  [60,"Nd","Neođim","Neodymium",144.24,"lanthanide",3,6,"f",[2,8,18,22,8,2],"III (+3)",1.14,206,533,"Rắn",1024,3074,7.01,"1885","C. Auer von Welsbach","Tạo nam châm vĩnh cửu mạnh nhất (NdFeB) trong loa và động cơ xe điện."],
+  [61,"Pm","Prometi","Promethium",145,"lanthanide",3,6,"f",[2,8,18,23,8,2],"III (+3)",1.13,205,540,"Rắn",1042,3000,7.26,"1945","Marinsky, Glendenin","Nguyên tố đất hiếm duy nhất không có đồng vị bền; dùng trong pin hạt nhân mini."],
+  [62,"Sm","Samari","Samarium",150.36,"lanthanide",3,6,"f",[2,8,18,24,8,2],"III, II",1.17,238,545,"Rắn",1072,1794,7.52,"1879","Lecoq de Boisbaudran","Dùng làm nam châm chịu nhiệt cao SmCo và điều trị ung thư xương."],
+  [63,"Eu","Europi","Europium",151.96,"lanthanide",3,6,"f",[2,8,18,25,8,2],"III, II",1.20,231,547,"Rắn",826,1529,5.244,"1901","Eugène-Anatole Demarçay","Tạo mực huỳnh quang chống giả trên tiền giấy Euro và đèn LED."],
+  [64,"Gd","Gađolini","Gadolinium",157.25,"lanthanide",3,6,"f",[2,8,18,25,9,2],"III (+3)",1.20,233,593,"Rắn",1312,3273,7.90,"1880","Jean C. de Marignac","Dùng làm chất tương phản tiêm khi chụp cộng hưởng từ (MRI)."],
+  [65,"Tb","Tebi","Terbium",158.93,"lanthanide",3,6,"f",[2,8,18,27,8,2],"III (+3)",1.20,225,566,"Rắn",1356,3230,8.23,"1843","Carl G. Mosander","Tạo phát quang màu xanh lục trong màn hình và cảm biến sonar."],
+  [66,"Dy","Điprozi","Dysprosium",162.50,"lanthanide",3,6,"f",[2,8,18,28,8,2],"III (+3)",1.22,228,573,"Rắn",1412,2567,8.54,"1886","Lecoq de Boisbaudran","Bổ sung vào nam châm neodymium để giữ từ tính ở nhiệt độ cao."],
+  [67,"Ho","Honmi","Holmium",164.93,"lanthanide",3,6,"f",[2,8,18,29,8,2],"III (+3)",1.23,226,581,"Rắn",1474,2700,8.79,"1878","Marc Delafontaine","Có mô-men từ mạnh nhất trong tất cả các nguyên tố; dùng trong laser phẫu thuật."],
+  [68,"Er","Eribi","Erbium",167.26,"lanthanide",3,6,"f",[2,8,18,30,8,2],"III (+3)",1.24,226,589,"Rắn",1529,2868,9.066,"1843","Carl G. Mosander","Cốt lõi bộ khuếch đại tín hiệu ánh sáng trong cáp quang xuyên đại dương."],
+  [69,"Tm","Tuli","Thulium",168.93,"lanthanide",3,6,"f",[2,8,18,31,8,2],"III (+3)",1.25,222,597,"Rắn",1545,1950,9.32,"1879","Per Teodor Cleve","Dùng làm nguồn tia X di động và laser y khoa ít xâm lấn."],
+  [70,"Yb","Ytebi","Ytterbium",173.05,"lanthanide",3,6,"f",[2,8,18,32,8,2],"III, II",1.10,222,603,"Rắn",824,1196,6.90,"1878","Jean C. de Marignac","Dùng trong đồng hồ nguyên tử siêu chính xác và laser công nghiệp."],
+  [71,"Lu","Lutexi","Lutetium",174.97,"lanthanide",3,6,"f",[2,8,18,32,9,2],"III (+3)",1.27,217,524,"Rắn",1652,3402,9.841,"1907","Georges Urbain","Dùng trong máy quét PET chẩn đoán ung thư và xúc tác lọc dầu."],
+  [72,"Hf","Hafini","Hafnium",178.49,"transition",4,6,"d",[2,8,18,32,10,2],"IV (+4)",1.30,208,659,"Rắn",2233,4603,13.31,"1923","Coster & de Hevesy","Hấp thụ neutron mạnh; dùng làm thanh điều khiển tàu ngầm hạt nhân."],
+  [73,"Ta","Tantan","Tantalum",180.95,"transition",5,6,"d",[2,8,18,32,11,2],"V (+5)",1.50,200,761,"Rắn",3017,5458,16.69,"1802","Anders Ekeberg","Tạo tụ điện siêu nhỏ, bền bỉ trong điện thoại và dụng cụ phẫu thuật."],
+  [74,"W","Vonfram","Tungsten",183.84,"transition",6,6,"d",[2,8,18,32,12,2],"VI, IV",2.36,193,770,"Rắn",3422,5555,19.25,"1783","Anh em Elhuyar","Kim loại có nhiệt độ nóng chảy cao nhất; dùng làm dây tóc đèn và mũi khoan."],
+  [75,"Re","Reni","Rhenium",186.21,"transition",7,6,"d",[2,8,18,32,13,2],"VII, IV",1.90,188,760,"Rắn",3186,5596,21.02,"1925","Noddack, Tacke, Berg","Một trong những kim loại hiếm nhất; chế tạo cánh tua-bin động cơ phản lực."],
+  [76,"Os","Osimi","Osmium",190.23,"transition",8,6,"d",[2,8,18,32,14,2],"IV, VIII",2.20,185,840,"Rắn",3033,5012,22.59,"1803","Smithson Tennant","Nguyên tố có khối lượng riêng lớn nhất tự nhiên; dùng làm đầu bút máy cao cấp."],
+  [77,"Ir","Iriđi","Iridium",192.22,"transition",9,6,"d",[2,8,18,32,15,2],"III, IV",2.20,180,880,"Rắn",2446,4428,22.56,"1803","Smithson Tennant","Chống ăn mòn tốt nhất; bằng chứng vụ va chạm thiên thạch diệt khủng long."],
+  [78,"Pt","Platin","Platinum",195.08,"transition",10,6,"d",[2,8,18,32,17,1],"II, IV",2.28,177,870,"Rắn",1768.3,3825,21.45,"1735","Antonio de Ulloa","Kim loại quý hiếm dùng làm trang sức bạch kim, chất xúc tác và thuốc trị ung thư."],
+  [79,"Au","Vàng","Gold",196.97,"transition",11,6,"d",[2,8,18,32,18,1],"I, III",2.54,174,890,"Rắn",1064.18,2856,19.30,"Cổ đại","—","Không bị oxi hóa, dẫn điện tốt; dùng làm chuẩn giá trị, trang sức và mạ vi mạch."],
+  [80,"Hg","Thủy ngân","Mercury",200.59,"transition",12,6,"d",[2,8,18,32,18,2],"I, II",2.00,171,1007,"Lỏng",-38.83,356.73,13.534,"Cổ đại","—","Kim loại duy nhất ở thể lỏng ở nhiệt độ phòng; dùng trong nhiệt kế cũ, đèn huỳnh quang."],
+  [81,"Tl","Tali","Thallium",204.38,"post",13,6,"p",[2,8,18,32,18,3],"I, III",1.62,156,589,"Rắn",304,1473,11.85,"1861","William Crookes","Kim loại mềm rất độc; dùng trong thấu kính hồng ngoại và đầu dò gamma."],
+  [82,"Pb","Chì","Lead",207.2,"post",14,6,"p",[2,8,18,32,18,4],"II, IV",2.33,154,716,"Rắn",327.46,1749,11.34,"Cổ đại","—","Nặng, mềm, chặn tia X và phóng xạ tốt; dùng làm ắc quy ô tô và tấm chắn bức xạ."],
+  [83,"Bi","Bitmut","Bismuth",208.98,"post",15,6,"p",[2,8,18,32,18,5],"III, V",2.02,143,703,"Rắn",271.5,1564,9.78,"1753","Claude F. Geoffroy","Tạo tinh thể cầu vồng đẹp mắt; dùng trong mỹ phẩm và thuốc trị đau dạ dày."],
+  [84,"Po","Poloni","Polonium",209,"post",16,6,"p",[2,8,18,32,18,6],"II, IV",2.00,135,812,"Rắn",254,962,9.196,"1898","Marie & Pierre Curie","Nguyên tố phóng xạ mạnh do Marie Curie phát hiện; làm nguồn nhiệt tàu vũ trụ."],
+  [85,"At","Astatin","Astatine",210,"halogen",17,6,"p",[2,8,18,32,18,7],"I (-1, +1)",2.20,127,899,"Rắn",302,337,7.0,"1940","Corson, MacKenzie, Segrè","Nguyên tố tự nhiên hiếm nhất trong vỏ Trái Đất, có tính phóng xạ rất mạnh."],
+  [86,"Rn","Radon","Radon",222,"noble",18,6,"p",[2,8,18,32,18,8],"0, II",2.20,120,1037,"Khí",-71,-61.7,0.00973,"1900","Friedrich E. Dorn","Khí hiếm phóng xạ không màu không mùi, sinh ra từ phân rã tự nhiên của Urani."],
+  [87,"Fr","Franxi","Francium",223,"alkali",1,7,"s",[2,8,18,32,18,8,1],"I (+1)",0.70,348,380,"Rắn",27,677,1.87,"1939","Marguerite Perey","Kim loại kiềm phóng xạ cực kỳ không bền, chu kỳ bán rã chỉ ~22 phút."],
+  [88,"Ra","Rađi","Radium",226,"alkaline",2,7,"s",[2,8,18,32,18,8,2],"II (+2)",0.90,283,509,"Rắn",700,1737,5.5,"1898","Marie & Pierre Curie","Phát sáng yếu trong bóng tối nhờ phóng xạ; do vợ chồng Curie tìm ra."],
+  [89,"Ac","Actini","Actinium",227,"actinide",3,7,"f",[2,8,18,32,18,9,2],"III (+3)",1.10,195,499,"Rắn",1050,3198,10.07,"1899","André-Louis Debierne","Mở đầu họ Actinide; phóng xạ mạnh và dùng trong xạ trị ung thư mục tiêu."],
+  [90,"Th","Thori","Thorium",232.04,"actinide",3,7,"f",[2,8,18,32,18,10,2],"IV (+4)",1.30,180,587,"Rắn",1750,4788,11.72,"1829","Jöns J. Berzelius","Nhiên liệu hạt nhân tiềm năng trong tương lai và lưới đèn măng sông."],
+  [91,"Pa","Protactini","Protactinium",231.04,"actinide",3,7,"f",[2,8,18,32,20,9,2],"V, IV",1.50,180,568,"Rắn",1568,4027,15.37,"1913","Fajans & Göhring","Kim loại phóng xạ hiếm, dùng chủ yếu trong nghiên cứu khoa học cơ bản."],
+  [92,"U","Urani","Uranium",238.03,"actinide",3,7,"f",[2,8,18,32,21,9,2],"VI, IV",1.38,175,598,"Rắn",1132.2,4131,19.1,"1789","Martin Klaproth","Nhiên liệu chính của nhà máy điện hạt nhân (U-235 có thể phân hạch)."],
+  [93,"Np","Neptuni","Neptunium",237,"actinide",3,7,"f",[2,8,18,32,22,9,2],"V, IV, VI",1.36,175,605,"Rắn",644,3902,20.45,"1940","McMillan & Abelson","Nguyên tố siêu urani đầu tiên được tổng hợp nhân tạo."],
+  [94,"Pu","Plutoni","Plutonium",244,"actinide",3,7,"f",[2,8,18,32,24,8,2],"IV, III, VI",1.28,175,585,"Rắn",639.4,3228,19.85,"1940","Glenn T. Seaborg","Dùng làm nhiên liệu hạt nhân và pin RTG cho tàu vũ trụ Voyager."],
+  [95,"Am","Amerixi","Americium",243,"actinide",3,7,"f",[2,8,18,32,25,8,2],"III (+3)",1.30,175,578,"Rắn",1176,2011,12.0,"1944","Glenn T. Seaborg","Đồng vị Am-241 được dùng rộng rãi trong đầu báo khói gia đình."],
+  [96,"Cm","Curi","Curium",247,"actinide",3,7,"f",[2,8,18,32,25,9,2],"III (+3)",1.30,176,581,"Rắn",1345,3110,13.51,"1944","Glenn T. Seaborg","Đặt tên theo Marie & Pierre Curie; dùng trong máy quang phổ tia X vũ trụ."],
+  [97,"Bk","Berkeli","Berkelium",247,"actinide",3,7,"f",[2,8,18,32,27,8,2],"III, IV",1.30,176,601,"Rắn",986,2627,14.78,"1949","Seaborg & cộng sự","Nguyên tố tổng hợp tại Berkeley, dùng làm bia bắn tạo nguyên tố siêu nặng."],
+  [98,"Cf","Califoni","Californium",251,"actinide",3,7,"f",[2,8,18,32,28,8,2],"III (+3)",1.30,176,608,"Rắn",900,1470,15.1,"1950","Seaborg & cộng sự","Nguồn phát neutron cực mạnh, dùng khởi động lò hạt nhân và dò dầu mỏ."],
+  [99,"Es","Einsteini","Einsteinium",252,"actinide",3,7,"f",[2,8,18,32,29,8,2],"III (+3)",1.30,176,619,"Rắn",860,996,8.84,"1952","Albert Ghiorso","Đặt theo tên Albert Einstein, phát hiện trong tro thử nghiệm bom nhiệt hạch."],
+  [100,"Fm","Femi","Fermium",257,"actinide",3,7,"f",[2,8,18,32,30,8,2],"III (+3)",1.30,176,627,"Rắn",1527,null,9.7,"1952","Albert Ghiorso","Nguyên tố nặng nhất có thể tạo ra bằng cách bắn phá neutron."],
+  [101,"Md","Mendelevi","Mendelevium",258,"actinide",3,7,"f",[2,8,18,32,31,8,2],"III (+3)",1.30,176,635,"Rắn",827,null,10.3,"1955","Ghiorso, Seaborg","Đặt tên theo Dmitri Mendeleev — cha đẻ của Bảng tuần hoàn."],
+  [102,"No","Nobeli","Nobelium",259,"actinide",3,7,"f",[2,8,18,32,32,8,2],"II, III",1.30,176,642,"Rắn",827,null,9.9,"1966","JINR Dubna","Đặt tên theo Alfred Nobel, rất phóng xạ và tồn tại cực ngắn."],
+  [103,"Lr","Laurenxi","Lawrencium",266,"actinide",3,7,"f",[2,8,18,32,32,8,3],"III (+3)",1.30,171,470,"Rắn",1627,null,15.6,"1961","Ghiorso & cộng sự","Khép lại họ Actinide; đặt tên theo Ernest Lawrence."],
+  [104,"Rf","Rutherfordi","Rutherfordium",267,"transition",4,7,"d",[2,8,18,32,32,10,2],"IV (+4)",null,157,580,"Rắn",2100,5500,23.2,"1964","JINR Dubna","Nguyên tố siêu nặng nhân tạo, chu kỳ bán rã dài nhất chỉ hơn 1 giờ."],
+  [105,"Db","Dubni","Dubnium",268,"transition",5,7,"d",[2,8,18,32,32,11,2],"V (+5)",null,149,665,"Rắn",null,null,29.3,"1967","JINR Dubna","Đặt theo viện nghiên cứu hạt nhân Dubna (Nga)."],
+  [106,"Sg","Seaborgi","Seaborgium",269,"transition",6,7,"d",[2,8,18,32,32,12,2],"VI (+6)",null,143,757,"Rắn",null,null,35.0,"1974","Ghiorso & cộng sự","Đặt tên theo Glenn Seaborg khi ông vẫn còn sống."],
+  [107,"Bh","Bohri","Bohrium",270,"transition",7,7,"d",[2,8,18,32,32,13,2],"VII (+7)",null,141,740,"Rắn",null,null,37.1,"1981","GSI Darmstadt","Đặt tên theo nhà vật lý Niels Bohr."],
+  [108,"Hs","Hassi","Hassium",277,"transition",8,7,"d",[2,8,18,32,32,14,2],"VIII (+8)",null,134,730,"Rắn",null,null,40.7,"1984","GSI Darmstadt","Dự đoán có khối lượng riêng cực lớn và giống Osmium."],
+  [109,"Mt","Meitneri","Meitnerium",278,"transition",9,7,"d",[2,8,18,32,32,15,2],"III, IV",null,129,800,"Rắn",null,null,37.4,"1982","GSI Darmstadt","Đặt tên theo nhà vật lý Lise Meitner."],
+  [110,"Ds","Darmstadti","Darmstadtium",281,"transition",10,7,"d",[2,8,18,32,32,16,2],"II, IV",null,128,960,"Rắn",null,null,34.8,"1994","GSI Darmstadt","Nguyên tố siêu nặng nhân tạo chỉ tồn tại trong phòng thí nghiệm."],
+  [111,"Rg","Roentgeni","Roentgenium",282,"transition",11,7,"d",[2,8,18,32,32,17,2],"I, III",null,121,1020,"Rắn",null,null,28.7,"1994","GSI Darmstadt","Đặt tên theo Wilhelm Röntgen — người phát hiện tia X."],
+  [112,"Cn","Copernixi","Copernicium",285,"transition",12,7,"d",[2,8,18,32,32,18,2],"II (+2)",null,122,1155,"Lỏng",10,67,14.0,"1996","GSI Darmstadt","Đặt tên theo Nicolaus Copernicus; dự đoán rất dễ bay hơi."],
+  [113,"Nh","Nihoni","Nihonium",286,"post",13,7,"p",[2,8,18,32,32,18,3],"I, III",null,136,705,"Rắn",430,1130,16.0,"2004","RIKEN (Nhật Bản)","Nguyên tố đầu tiên được phát hiện tại châu Á."],
+  [114,"Fl","Flerovi","Flerovium",289,"post",14,7,"p",[2,8,18,32,32,18,4],"II (+2)",null,143,824,"Rắn",null,null,14.0,"1998","JINR & LLNL","Nằm gần 'đảo ổn định' hạt nhân lý thuyết."],
+  [115,"Mc","Moscovi","Moscovium",290,"post",15,7,"p",[2,8,18,32,32,18,5],"I, III",null,162,538,"Rắn",400,1100,13.5,"2003","JINR & LLNL","Tổng hợp bằng cách bắn phá Americi bằng chùm Canxi-48."],
+  [116,"Lv","Livermori","Livermorium",293,"post",16,7,"p",[2,8,18,32,32,18,6],"II (+2)",null,175,724,"Rắn",436,812,12.9,"2000","JINR & LLNL","Đặt theo phòng thí nghiệm Lawrence Livermore (Mỹ)."],
+  [117,"Ts","Tennessine","Tennessine",294,"halogen",17,7,"p",[2,8,18,32,32,18,7],"I, III",null,165,743,"Rắn",450,610,7.2,"2010","JINR, ORNL, Vanderbilt","Thuộc nhóm Halogen nhưng dự đoán mang tính chất của á kim."],
+  [118,"Og","Oganesson","Oganesson",294,"noble",18,7,"p",[2,8,18,32,32,18,8],"0, II, IV",null,157,839,"Rắn",52,177,5.0,"2002","JINR & LLNL","Nguyên tố nặng nhất hiện tại; đặt theo Yuri Oganessian."]
+];
+
+const ELEMENTS = RAW.map(e => ({
+  z:e[0], sym:e[1], vi:e[2], enName:e[3], mass:e[4], cat:e[5],
+  group:e[6], period:e[7], block:e[8], shells:e[9], valence:e[10],
+  en:e[11], radius:e[12], ie1:e[13], state:e[14], melt:e[15], boil:e[16],
+  density:e[17], year:e[18], discoverer:e[19], desc:e[20]
+}));
+const EL_MAP = {};
+ELEMENTS.forEach(e => EL_MAP[e.sym] = e);
+
+// ==================== EMISSION SPECTRA DATA ====================
+const SPECTRA = {
+  H:  { flame:"Tím nhạt / hồng", color:"#d8b4fe", lines:[410.2, 434.0, 486.1, 656.3] },
+  He: { flame:"Vàng cam nhạt",   color:"#fde68a", lines:[388.9, 447.1, 471.3, 492.2, 501.6, 587.6, 667.8, 706.5] },
+  Li: { flame:"Đỏ son (Crimson)",color:"#f43f5e", lines:[460.3, 497.2, 610.4, 670.8] },
+  Na: { flame:"Vàng rực rỡ",     color:"#facc15", lines:[498.3, 568.8, 589.0, 589.6, 615.4] },
+  K:  { flame:"Tím hoa cà",      color:"#c084fc", lines:[404.4, 404.7, 580.2, 691.1, 693.9] },
+  Ca: { flame:"Đỏ cam gạch",     color:"#fb923c", lines:[422.7, 445.5, 558.9, 612.2, 616.2, 643.9] },
+  Ba: { flame:"Xanh lá táo",     color:"#86efac", lines:[455.4, 493.4, 553.5, 585.4, 614.2, 649.7] },
+  Cu: { flame:"Xanh lục lam",    color:"#2dd4bf", lines:[427.5, 465.1, 510.6, 515.3, 521.8, 578.2] },
+  Ne: { flame:"Đỏ cam Neon",     color:"#f97316", lines:[540.1, 585.2, 588.2, 607.4, 614.3, 626.6, 640.2, 650.7, 667.8, 703.2] },
+  Hg: { flame:"Xanh tím sáng",   color:"#818cf8", lines:[404.7, 435.8, 546.1, 577.0, 579.1] },
+  Ar: { flame:"Tím xanh",        color:"#93c5fd", lines:[415.9, 420.1, 430.0, 451.1, 549.6, 696.5, 706.7, 738.4] },
+  Fe: { flame:"Vàng tia lửa",    color:"#fbbf24", lines:[386.0, 404.6, 427.2, 438.4, 495.8, 516.7, 527.0, 532.8, 613.7] }
+};
+function nmToRgb(nm) {
+  let r=0, g=0, b=0;
+  if (nm>=380 && nm<440){ r=-(nm-440)/60; b=1; }
+  else if (nm>=440 && nm<490){ g=(nm-440)/50; b=1; }
+  else if (nm>=490 && nm<510){ g=1; b=-(nm-510)/20; }
+  else if (nm>=510 && nm<580){ r=(nm-510)/70; g=1; }
+  else if (nm>=580 && nm<645){ r=1; g=-(nm-645)/65; }
+  else if (nm>=645 && nm<=750){ r=1; }
+  const f = nm>700 ? 0.35+0.65*(750-nm)/50 : nm<420 ? 0.35+0.65*(nm-380)/40 : 1;
+  return `rgb(${Math.round(r*f*255)},${Math.round(g*f*255)},${Math.round(b*f*255)})`;
+}
+
+// ==================== STORAGE & TOAST ====================
+let favorites = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem("chemverse_favs_v2") || "[]");
+  if (Array.isArray(saved)) favorites = new Set(saved);
+} catch (_) {}
+function saveFavs() {
+  try { localStorage.setItem("chemverse_favs_v2", JSON.stringify([...favorites])); } catch (_) {}
+  document.getElementById("favFilterBtn").textContent = `${favOnly ? "★" : "☆"} Đã lưu (${favorites.size})`;
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ==================== ISOTOPES & CONFIG ====================
+const CURATED_ISO = {
+  1: [
+    { a:1, label:"¹H (Protium)", stable:true, half:"Bền", info:"Phổ biến 99.9885%. Hạt nhân chỉ có 1 proton, 0 neutron." },
+    { a:2, label:"²H (Deuterium)", stable:true, half:"Bền", info:"Phổ biến 0.0115%. Tạo nên nước nặng (D₂O)." },
+    { a:3, label:"³H (Tritium)", stable:false, half:"12.32 năm", info:"Phóng xạ β⁻. Dùng trong phản ứng nhiệt hạch." }
+  ],
+  2: [
+    { a:3, label:"³He (Heli-3)", stable:true, half:"Bền", info:"Rất hiếm trên Trái Đất (0.00014%), nhiên liệu nhiệt hạch sạch." },
+    { a:4, label:"⁴He (Heli-4)", stable:true, half:"Bền", info:"Phổ biến 99.9999%. Chính là hạt alpha (α)." }
+  ],
+  6: [
+    { a:12, label:"¹²C", stable:true, half:"Bền", info:"Phổ biến 98.93%. Chuẩn đơn vị khối lượng nguyên tử (amu)." },
+    { a:13, label:"¹³C", stable:true, half:"Bền", info:"Phổ biến 1.07%. Dùng trong phổ NMR." },
+    { a:14, label:"¹⁴C", stable:false, half:"5730 năm", info:"Phóng xạ β⁻. Dùng định tuổi khảo cổ." }
+  ],
+  8: [
+    { a:16, label:"¹⁶O", stable:true, half:"Bền", info:"Phổ biến 99.76%." },
+    { a:17, label:"¹⁷O", stable:true, half:"Bền", info:"Phổ biến 0.038%." },
+    { a:18, label:"¹⁸O", stable:true, half:"Bền", info:"Phổ biến 0.205%. Nghiên cứu cổ khí hậu." }
+  ],
+  17: [
+    { a:35, label:"³⁵Cl", stable:true, half:"Bền", info:"Phổ biến 75.76%." },
+    { a:37, label:"³⁷Cl", stable:true, half:"Bền", info:"Phổ biến 24.24%." }
+  ],
+  26: [
+    { a:54, label:"⁵⁴Fe", stable:true, half:"Bền", info:"Phổ biến 5.85%." },
+    { a:56, label:"⁵⁶Fe", stable:true, half:"Bền", info:"Phổ biến 91.75%. Hạt nhân rất bền vững." },
+    { a:57, label:"⁵⁷Fe", stable:true, half:"Bền", info:"Phổ biến 2.12%." }
+  ],
+  92: [
+    { a:234, label:"²³⁴U", stable:false, half:"245500 năm", info:"Phóng xạ α, 0.0054% tự nhiên." },
+    { a:235, label:"²³⁵U", stable:false, half:"704 triệu năm", info:"Phóng xạ α, 0.72%. Phân hạch được." },
+    { a:238, label:"²³⁸U", stable:false, half:"4.47 tỷ năm", info:"Phóng xạ α, 99.27%." }
+  ]
+};
+function toSup(n) {
+  const m = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+  return String(n).split("").map(c => m[c] || c).join("");
+}
+function getIsotopes(el) {
+  if (CURATED_ISO[el.z]) return CURATED_ISO[el.z];
+  const a0 = Math.round(el.mass);
+  const note = " (Minh hoạ ước lượng, chưa có số liệu thực.)";
+  const st = el.z <= 83 && el.z !== 43 && el.z !== 61;
+  return [
+    { a:a0-1, label:`${toSup(a0-1)}${el.sym}`, stable:st && el.z%2===0, half:st?"Bền":"Chưa có dữ liệu", info:`Đồng vị nhẹ hơn (${a0-1-el.z} neutron).`+note },
+    { a:a0,   label:`${toSup(a0)}${el.sym}`,   stable:st, half:st?"Bền":"Chưa có dữ liệu", info: st ? `Đồng vị tiêu biểu bền gần khối lượng TB (${el.mass} amu).` : `Đồng vị phóng xạ tiêu biểu (${a0-el.z} neutron).`+note },
+    { a:a0+1, label:`${toSup(a0+1)}${el.sym}`, stable:false, half:"Chưa có dữ liệu", info:`Đồng vị nặng hơn (${a0+1-el.z} neutron), thường phóng xạ.`+note }
+  ];
+}
+
+const ORBITALS = [["1s",2],["2s",2],["2p",6],["3s",2],["3p",6],["4s",2],["3d",10],["4p",6],["5s",2],["4d",10],["5p",6],["6s",2],["4f",14],["5d",10],["6p",6],["7s",2],["5f",14],["6d",10],["7p",6]];
+const EXC = {
+  24:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹", 29:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹",
+  42:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁵ 5s¹", 47:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s¹",
+  79:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶ 4f¹⁴ 5d¹⁰ 6s¹"
+};
+function getEConfig(z) {
+  if (EXC[z]) return EXC[z];
+  let rem = z, out = [];
+  for (const [o, c] of ORBITALS) { if (rem <= 0) break; const t = Math.min(rem, c); out.push(o + toSup(t)); rem -= t; }
+  return out.join(" ");
+}
+function shellsFromECount(eCount) {
+  if (eCount <= 0) return [];
+  const caps = [2, 8, 18, 32, 32, 18, 8];
+  let rem = eCount, out = [];
+  for (const c of caps) { if (rem <= 0) break; const t = Math.min(rem, c); out.push(t); rem -= t; }
+  return out;
+}
+
+// ==================== HEATMAP & TABLE ====================
+let activeCat = "all", activeState = "all", searchQ = "", hmMetric = "none", favOnly = false;
+
+function hmColor(t) {
+  const stops = [[14,165,233],[34,211,238],[52,211,153],[251,191,36],[244,63,94]];
+  const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const r = Math.round(stops[i][0] + (stops[i+1][0] - stops[i][0]) * f);
+  const g = Math.round(stops[i][1] + (stops[i+1][1] - stops[i][1]) * f);
+  const b = Math.round(stops[i][2] + (stops[i+1][2] - stops[i][2]) * f);
+  return `rgba(${r},${g},${b},0.74)`;
+}
+function getMetricBounds(m) {
+  const vals = ELEMENTS.map(e => e[m]).filter(v => typeof v === "number");
+  return { min: Math.min(...vals), max: Math.max(...vals) };
+}
+function renderCatFilters() {
+  const w = document.getElementById("categoryFilters");
+  w.innerHTML = `<span class="chip-label">Nhóm:</span><button class="chip active" data-cat="all">Tất cả (118)</button>` +
+    Object.entries(CATEGORIES).map(([k, v]) =>
+      `<button class="chip" data-cat="${k}"><span class="dot" style="background:${v.color}"></span>${v.label}</button>`
+    ).join("");
+  w.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    activeCat = b.dataset.cat;
+    w.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); updateTableVisuals();
+  }));
+}
+function gridPos(el) {
+  if (el.z >= 57 && el.z <= 71) return { row: 9, col: 3 + (el.z - 57) };
+  if (el.z >= 89 && el.z <= 103) return { row: 10, col: 3 + (el.z - 89) };
+  return { row: el.period, col: el.group };
+}
+function renderPeriodicTable() {
+  const c = document.getElementById("periodicTable");
+  c.innerHTML = "";
+  const add = (cls, row, col, html) => {
+    const d = document.createElement("div"); d.className = cls;
+    d.style.gridRow = row; if (col) d.style.gridColumn = col;
+    d.innerHTML = html; c.appendChild(d);
+  };
+  add("series-placeholder", 6, 3, "<b>57–71</b><span>Lanthanide</span>");
+  add("series-placeholder", 7, 3, "<b>89–103</b><span>Actinide</span>");
+  add("series-gap", 8, null, "");
+  add("series-label", 9, null, "Lanthanide");
+  add("series-label", 10, null, "Actinide");
+
+  ELEMENTS.forEach(el => {
+    const p = gridPos(el);
+    const cell = document.createElement("div");
+    cell.className = "el-cell"; cell.dataset.z = el.z;
+    cell.style.gridRow = p.row; cell.style.gridColumn = p.col;
+    cell.style.setProperty("--cell-color", CATEGORIES[el.cat].color);
+    cell.innerHTML = `
+      <div class="el-top"><span class="el-z">${el.z}</span><span class="el-fav-dot"></span></div>
+      <div class="el-sym">${el.sym}</div>
+      <div class="el-name">${el.vi}</div>
+      <div class="el-metric">${el.mass}</div>
+    `;
+    cell.addEventListener("click", () => openModal(el.z));
+    c.appendChild(cell);
+  });
+}
+function updateTableVisuals() {
+  const q = searchQ.trim().toLowerCase();
+  const leg = document.getElementById("hmLegend");
+  let bounds = null;
+  if (hmMetric !== "none") {
+    bounds = getMetricBounds(hmMetric); leg.classList.add("show");
+    const names = { z:"Số hiệu Z", en:"Độ âm điện", radius:"Bán kính (pm)", ie1:"IE1 (kJ/mol)", density:"Mật độ (g/cm³)", melt:"Nóng chảy (°C)", boil:"Điểm sôi (°C)", mass:"Khối lượng (amu)" };
+    document.getElementById("hmMin").textContent = bounds.min;
+    document.getElementById("hmMax").textContent = bounds.max;
+    document.getElementById("hmTitle").textContent = names[hmMetric] || hmMetric;
+  } else leg.classList.remove("show");
+
+  document.querySelectorAll(".el-cell").forEach(cell => {
+    const el = ELEMENTS[Number(cell.dataset.z) - 1];
+    const isFav = favorites.has(el.z);
+    cell.classList.toggle("fav", isFav);
+    cell.querySelector(".el-fav-dot").textContent = isFav ? "★" : "";
+
+    const okCat = activeCat === "all" || el.cat === activeCat;
+    const okState = activeState === "all" || el.state === activeState;
+    const okFav = !favOnly || isFav;
+    const okQ = !q || String(el.z) === q || el.sym.toLowerCase().includes(q) || el.vi.toLowerCase().includes(q) || el.enName.toLowerCase().includes(q);
+    cell.classList.toggle("dimmed", !(okCat && okState && okFav && okQ));
+
+    const metEl = cell.querySelector(".el-metric");
+    if (hmMetric === "none") {
+      cell.classList.remove("hm-mode"); cell.style.removeProperty("--hm-bg"); metEl.textContent = el.mass;
+    } else {
+      cell.classList.add("hm-mode");
+      const val = el[hmMetric];
+      if (typeof val === "number") {
+        const t = (val - bounds.min) / (bounds.max - bounds.min || 1);
+        cell.style.setProperty("--hm-bg", hmColor(t)); metEl.textContent = val;
+      } else { cell.style.setProperty("--hm-bg", "rgba(30,41,59,0.5)"); metEl.textContent = "—"; }
+    }
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", e => { searchQ = e.target.value; updateTableVisuals(); });
+document.getElementById("heatmapSelect").addEventListener("change", e => { hmMetric = e.target.value; updateTableVisuals(); });
+document.querySelectorAll("#stateFilters .chip").forEach(b => b.addEventListener("click", () => {
+  activeState = b.dataset.state;
+  document.querySelectorAll("#stateFilters .chip").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); updateTableVisuals();
+}));
+document.getElementById("favFilterBtn").addEventListener("click", e => {
+  favOnly = !favOnly; e.target.classList.toggle("active", favOnly); saveFavs(); updateTableVisuals();
+});
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  downloadFile("chemverse_118_elements.json", JSON.stringify(ELEMENTS, null, 2), "application/json");
+  showToast("Đã xuất JSON 118 nguyên tố");
+});
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const hdr = ["Z","Symbol","VI","EN","Mass","Category","Group","Period","Electronegativity","Radius_pm","IE1_kJmol","State","Melt_C","Boil_C","Density"];
+  const lines = [hdr.join(",")].concat(ELEMENTS.map(e => [e.z,e.sym,`"${e.vi}"`,`"${e.enName}"`,e.mass,e.cat,e.group,e.period,e.en??"",e.radius??"",e.ie1??"",e.state,e.melt??"",e.boil??"",e.density??""].join(",")));
+  downloadFile("chemverse_118_elements.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  showToast("Đã xuất CSV 118 nguyên tố");
+});
+
+// ==================== 3D ATOM ENGINE ====================
+const atomCanvas = document.getElementById("atomCanvas");
+const aCtx = atomCanvas.getContext("2d");
+let atom = {
+  p:1, n:0, e:1, baseZ:1, shells:[1], rotX:0.42, rotY:-0.35, zoom:1, playing:true,
+  mode:"bohr", showLabel:true, t:0, nucleons:[], tilts:[], cloud:[], activeIso:null
+};
+
+function buildNucleons(pCount, nCount) {
+  const list = [];
+  const total = Math.max(1, pCount + nCount);
+  const maxV = 110;
+  let vp = pCount, vn = nCount;
+  if (pCount + nCount > maxV) {
+    vp = Math.max(1, Math.round(maxV * (pCount / total)));
+    vn = Math.max(0, maxV - vp);
+  }
+  for (let i = 0; i < vp; i++) list.push({ type:"p" });
+  for (let i = 0; i < vn; i++) list.push({ type:"n" });
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.abs(Math.sin(i * 12.9898 + total * 78.233)) * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  const rad = Math.min(25, 6 + Math.pow(list.length, 1/3) * 4.0);
+  list.forEach((node, i) => {
+    const phi = Math.acos(1 - 2 * (i + 0.5) / list.length);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    const r = list.length === 1 ? 0 : rad * (0.55 + 0.45 * Math.pow((i+1)/list.length, 0.35));
+    node.x = r * Math.sin(phi) * Math.cos(theta);
+    node.y = r * Math.sin(phi) * Math.sin(theta);
+    node.z = r * Math.cos(phi);
+  });
+  atom.nucleons = list;
+}
+
+function buildCloud(eCount) {
+  const pts = [];
+  const count = Math.min(480, 120 + eCount * 3);
+  for (let i = 0; i < count; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    const rShell = 38 + Math.pow(Math.random(), 0.72) * 116;
+    const lobe = eCount <= 2 ? 1 : (0.65 + 0.55 * Math.abs(Math.cos(phi * (eCount <= 10 ? 1 : 2))));
+    const r = rShell * lobe;
+    pts.push({ x:r*Math.sin(phi)*Math.cos(theta), y:r*Math.sin(phi)*Math.sin(theta), z:r*Math.cos(phi), a:0.25+Math.random()*0.65 });
+  }
+  atom.cloud = pts;
+}
+
+function rot3D(x, y, z, rx, ry) {
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  return { x: x1, y: y * cx - z1 * sx, z: y * sx + z1 * cx };
+}
+function resizeAtomCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = atomCanvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  atomCanvas.width = r.width * dpr; atomCanvas.height = r.height * dpr;
+  aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function drawAtom() {
+  const r = atomCanvas.getBoundingClientRect();
+  const w = r.width || 400, h = r.height || 340;
+  const cx = w/2, cy = h/2, fov = 420;
+  aCtx.clearRect(0, 0, w, h);
+
+  if (atom.playing) { atom.t += 0.02; atom.rotY += 0.0028; }
+  const items = [];
+
+  if (atom.mode === "bohr") {
+    const sc = atom.shells.length;
+    const maxR = Math.min(w, h) * 0.43, minR = 44;
+    const step = sc > 1 ? (maxR - minR) / (sc - 1) : 0;
+    for (let s = 0; s < sc; s++) {
+      const rad = (minR + s * step) * atom.zoom;
+      const tilt = atom.tilts[s] || { ax:0.4, az:0 };
+      aCtx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const ang = (i / 64) * Math.PI * 2;
+        const px = Math.cos(ang)*rad, py = Math.sin(ang)*rad;
+        const py1 = py*Math.cos(tilt.ax), pz1 = py*Math.sin(tilt.ax);
+        const rt = rot3D(px*Math.cos(tilt.az)-py1*Math.sin(tilt.az), px*Math.sin(tilt.az)+py1*Math.cos(tilt.az), pz1, atom.rotX, atom.rotY);
+        const k = fov / (fov + rt.z);
+        if (i === 0) aCtx.moveTo(cx + rt.x*k, cy + rt.y*k); else aCtx.lineTo(cx + rt.x*k, cy + rt.y*k);
+      }
+      aCtx.strokeStyle = "rgba(56,189,248,0.24)"; aCtx.lineWidth = 1.2; aCtx.stroke();
+
+      const ec = atom.shells[s];
+      const spd = (1.35 / (s*0.48 + 1)) * (s%2===0 ? 1 : -1);
+      for (let e = 0; e < ec; e++) {
+        const ang = (e/ec)*Math.PI*2 + atom.t*spd;
+        const px = Math.cos(ang)*rad, py = Math.sin(ang)*rad;
+        const py1 = py*Math.cos(tilt.ax), pz1 = py*Math.sin(tilt.ax);
+        const rt = rot3D(px*Math.cos(tilt.az)-py1*Math.sin(tilt.az), px*Math.sin(tilt.az)+py1*Math.cos(tilt.az), pz1, atom.rotX, atom.rotY);
+        items.push({ k:"e", x:rt.x, y:rt.y, z:rt.z, r:4.1*atom.zoom });
+      }
+    }
+  } else if (atom.mode === "cloud") {
+    atom.cloud.forEach(pt => {
+      const rt = rot3D(pt.x*atom.zoom, pt.y*atom.zoom, pt.z*atom.zoom, atom.rotX, atom.rotY);
+      items.push({ k:"c", x:rt.x, y:rt.y, z:rt.z, r:2.0*atom.zoom, a:pt.a });
+    });
+  } else {
+    const dirs = [
+      [1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1],
+      [0.7,0.7,0], [-0.7,0.7,0], [0.7,-0.7,0], [-0.7,-0.7,0]
+    ];
+    const lobeCount = atom.e <= 2 ? 0 : (atom.e <= 10 ? 6 : 10);
+    for (let i = 0; i < lobeCount; i++) {
+      const [dx,dy,dz] = dirs[i];
+      const col = i < 6 ? "rgba(56,189,248,0.16)" : "rgba(192,132,252,0.16)";
+      for (let t = 0.2; t <= 1.0; t += 0.14) {
+        const rad = Math.sin(t * Math.PI) * 34;
+        const rt = rot3D(dx*t*92, dy*t*92, dz*t*92, atom.rotX, atom.rotY);
+        items.push({ k:"l", x:rt.x, y:rt.y, z:rt.z, r:rad*0.42*atom.zoom, col });
+      }
+    }
+  }
+
+  atom.nucleons.forEach(n => {
+    const rt = rot3D(n.x*atom.zoom, n.y*atom.zoom, n.z*atom.zoom, atom.rotX, atom.rotY);
+    items.push({ k:n.type, x:rt.x, y:rt.y, z:rt.z, r:(atom.nucleons.length > 40 ? 4.2 : 5.8)*atom.zoom });
+  });
+
+  items.sort((a, b) => b.z - a.z);
+  items.forEach(d => {
+    const sc = fov / (fov + d.z);
+    const sx = cx + d.x*sc, sy = cy + d.y*sc, sr = Math.max(1.2, d.r*sc);
+    aCtx.beginPath(); aCtx.arc(sx, sy, sr, 0, Math.PI*2);
+    if (d.k === "p") {
+      const g = aCtx.createRadialGradient(sx-sr*0.3, sy-sr*0.3, sr*0.1, sx, sy, sr);
+      g.addColorStop(0,"#fca5a5"); g.addColorStop(0.6,"#ef4444"); g.addColorStop(1,"#7f1d1d"); aCtx.fillStyle = g; aCtx.fill();
+    } else if (d.k === "n") {
+      const g = aCtx.createRadialGradient(sx-sr*0.3, sy-sr*0.3, sr*0.1, sx, sy, sr);
+      g.addColorStop(0,"#e2e8f0"); g.addColorStop(0.6,"#64748b"); g.addColorStop(1,"#1e293b"); aCtx.fillStyle = g; aCtx.fill();
+    } else if (d.k === "e") {
+      aCtx.shadowColor = "#22d3ee"; aCtx.shadowBlur = 9; aCtx.fillStyle = "#67e8f9"; aCtx.fill(); aCtx.shadowBlur = 0;
+    } else if (d.k === "l") {
+      aCtx.fillStyle = d.col; aCtx.fill();
+    } else {
+      aCtx.fillStyle = `rgba(34,211,238,${d.a * Math.min(1, sc)})`; aCtx.fill();
+    }
+  });
+
+  if (atom.showLabel) {
+    aCtx.font = "bold 12px Segoe UI, sans-serif";
+    aCtx.fillStyle = "rgba(241,245,249,0.9)";
+    aCtx.fillText(`Sandbox: ${atom.p}p + ${atom.n}n • ${atom.e}e`, 12, h - 44);
+  }
+  if (document.getElementById("elModal").classList.contains("open")) requestAnimationFrame(drawAtom);
+}
+
+function drawIsoDecayCurve(iso) {
+  const c = document.getElementById("isoDecayCanvas");
+  const ctx = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = "rgba(148,163,184,0.22)";
+  ctx.beginPath(); ctx.moveTo(34, 10); ctx.lineTo(34, h-20); ctx.lineTo(w-10, h-20); ctx.stroke();
+  ctx.fillStyle = "#94a3b8"; ctx.font = "10px Segoe UI";
+  ctx.fillText("100%", 4, 16); ctx.fillText("0%", 14, h-20);
+
+  if (iso.stable) {
+    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(34, 14); ctx.lineTo(w-10, 14); ctx.stroke();
+    ctx.fillStyle = "#6ee7b7"; ctx.fillText("Đồng vị bền — N(t) = N₀ (không phân rã)", 44, 34);
+    return;
+  }
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= 50; i++) {
+    const k = i / 50;
+    const rem = Math.pow(0.5, k * 5);
+    const x = 34 + k * (w - 44);
+    const y = (h - 20) - rem * (h - 32);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#fde68a"; ctx.fillText(`T½: ${iso.half} (0 → 5 chu kỳ bán rã)`, 44, 22);
+}
+
+let drag = false, lx = 0, ly = 0;
+atomCanvas.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; atomCanvas.setPointerCapture(e.pointerId); });
+atomCanvas.addEventListener("pointermove", e => { if (!drag) return; atom.rotY += (e.clientX-lx)*0.01; atom.rotX += (e.clientY-ly)*0.01; lx = e.clientX; ly = e.clientY; });
+atomCanvas.addEventListener("pointerup", () => drag = false);
+atomCanvas.addEventListener("wheel", e => { e.preventDefault(); atom.zoom = Math.max(0.55, Math.min(1.85, atom.zoom - e.deltaY*0.001)); }, { passive:false });
+
+function setAtomMode(mode, label, btnId) {
+  atom.mode = mode;
+  ["modeBohrBtn","modeCloudBtn","modeLobesBtn"].forEach(id => document.getElementById(id).classList.toggle("active", id === btnId));
+  document.getElementById("hudModeLabel").textContent = label;
+}
+document.getElementById("modeBohrBtn").addEventListener("click", () => setAtomMode("bohr", "Bohr 3D", "modeBohrBtn"));
+document.getElementById("modeCloudBtn").addEventListener("click", () => setAtomMode("cloud", "Đám mây", "modeCloudBtn"));
+document.getElementById("modeLobesBtn").addEventListener("click", () => setAtomMode("lobes", "Orbital s/p/d/f", "modeLobesBtn"));
+document.getElementById("toggleLabelBtn").addEventListener("click", e => { atom.showLabel = !atom.showLabel; e.target.textContent = atom.showLabel ? "Nhãn: Bật" : "Nhãn: Tắt"; });
+document.getElementById("toggleOrbitBtn").addEventListener("click", e => { atom.playing = !atom.playing; e.target.textContent = atom.playing ? "⏸" : "▶"; });
+document.getElementById("resetViewBtn").addEventListener("click", () => { atom.rotX = 0.42; atom.rotY = -0.35; atom.zoom = 1; });
+document.getElementById("zoomInBtn").addEventListener("click", () => atom.zoom = Math.min(1.85, atom.zoom + 0.15));
+document.getElementById("zoomOutBtn").addEventListener("click", () => atom.zoom = Math.max(0.55, atom.zoom - 0.15));
+
+function syncSandboxUI() {
+  document.getElementById("statP").textContent = atom.p;
+  document.getElementById("statN").textContent = atom.n;
+  document.getElementById("statE").textContent = atom.e;
+  const q = atom.p - atom.e;
+  document.getElementById("hudChargeLabel").textContent = q === 0 ? "Trung hòa" : (q > 0 ? `Ion ${q}+` : `Ion ${Math.abs(q)}-`);
+  atom.shells = shellsFromECount(atom.e);
+  atom.tilts = atom.shells.map((_,i) => ({ ax: i*0.62 + 0.35, az: i*1.1 }));
+  buildNucleons(atom.p, atom.n);
+  buildCloud(atom.e);
+}
+document.getElementById("pPlus").addEventListener("click", () => { atom.p = Math.min(118, atom.p + 1); syncSandboxUI(); });
+document.getElementById("pMinus").addEventListener("click", () => { atom.p = Math.max(1, atom.p - 1); syncSandboxUI(); });
+document.getElementById("nPlus").addEventListener("click", () => { atom.n = Math.min(180, atom.n + 1); syncSandboxUI(); });
+document.getElementById("nMinus").addEventListener("click", () => { atom.n = Math.max(0, atom.n - 1); syncSandboxUI(); });
+document.getElementById("ePlus").addEventListener("click", () => { atom.e = Math.min(118, atom.e + 1); syncSandboxUI(); });
+document.getElementById("eMinus").addEventListener("click", () => { atom.e = Math.max(0, atom.e - 1); syncSandboxUI(); });
+
+// ==================== DRAW SPECTRUM HELPER ====================
+function drawSpectrumToCanvas(canvas, lines, showAxis) {
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height;
+  ctx.fillStyle = "#03050a"; ctx.fillRect(0, 0, w, h);
+
+  const barH = showAxis ? h - 26 : h;
+  lines.forEach(nm => {
+    const x = ((nm - 380) / (750 - 380)) * w;
+    const col = nmToRgb(nm);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = showAxis ? 3 : 2.5;
+    ctx.shadowColor = col; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, barH); ctx.stroke();
+    ctx.shadowBlur = 0;
+  });
+  if (showAxis) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "11px Segoe UI";
+    for (let nm = 400; nm <= 750; nm += 50) {
+      const x = ((nm - 380) / (750 - 380)) * w;
+      ctx.fillText(nm + " nm", Math.min(w - 42, Math.max(2, x - 16)), h - 7);
+    }
+  }
+}
+
+// ==================== MODAL ====================
+let currentZ = 1;
+const SHELL_L = ["K","L","M","N","O","P","Q"];
+
+function openModal(z) {
+  currentZ = z;
+  const el = ELEMENTS[z-1], cat = CATEGORIES[el.cat];
+  document.getElementById("mSym").textContent = el.sym;
+  document.getElementById("mSym").style.setProperty("--cat-color", cat.color);
+  document.getElementById("mSub").textContent = `Z = ${el.z} • Chu kỳ ${el.period} • Nhóm ${el.group} • Khối ${el.block}`;
+  document.getElementById("mName").textContent = `${el.enName} (${el.vi})`;
+  const mCat = document.getElementById("mCat");
+  mCat.textContent = cat.label; mCat.style.setProperty("--cat-color", cat.color);
+  document.getElementById("favModalBtn").textContent = favorites.has(el.z) ? "★" : "☆";
+
+  const meltK = el.melt !== null ? `${(el.melt + 273.15).toFixed(1)} K (${el.melt} °C)` : "—";
+  const boilK = el.boil !== null ? `${(el.boil + 273.15).toFixed(1)} K (${el.boil} °C)` : "—";
+  document.getElementById("mInfoGrid").innerHTML = [
+    ["Khối lượng nguyên tử", `${el.mass} amu`],
+    ["Hóa trị / Oxi hóa", el.valence],
+    ["Độ âm điện (Pauling)", el.en ?? "—"],
+    ["Bán kính nguyên tử", el.radius ? `${el.radius} pm` : "—"],
+    ["Năng lượng ion hóa 1", el.ie1 ? `${el.ie1} kJ/mol` : "—"],
+    ["Trạng thái (25°C)", el.state],
+    ["Điểm nóng chảy", meltK],
+    ["Điểm sôi", boilK],
+    ["Mật độ", el.density ? `${el.density} g/cm³` : "—"],
+    ["Phát hiện", `${el.year} • ${el.discoverer}`]
+  ].map(([k, v]) => `<div class="info-item"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  document.getElementById("mConfig").textContent = getEConfig(el.z);
+  document.getElementById("mShells").innerHTML = el.shells.map((c,i) => `<span class="shell-pill">Lớp ${SHELL_L[i]}: ${c}e</span>`).join("");
+  document.getElementById("mDesc").textContent = el.desc;
+
+  // Mini spectrum inside modal
+  const sBox = document.getElementById("modalSpecBox");
+  if (SPECTRA[el.sym]) {
+    sBox.style.display = "block";
+    document.getElementById("modalFlameText").innerHTML = `Màu ngọn lửa: <b style="color:${SPECTRA[el.sym].color}">${SPECTRA[el.sym].flame}</b> • Vạch: ${SPECTRA[el.sym].lines.join(", ")} nm`;
+    setTimeout(() => drawSpectrumToCanvas(document.getElementById("modalSpecCanvas"), SPECTRA[el.sym].lines, false), 40);
+  } else {
+    sBox.style.display = "none";
+  }
+
+  const isos = getIsotopes(el);
+  const isoList = document.getElementById("isoList");
+  isoList.innerHTML = "";
+  const setIso = idx => {
+    const iso = isos[idx];
+    const nCnt = Math.max(0, iso.a - el.z);
+    isoList.querySelectorAll(".iso-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    document.getElementById("isoDetail").innerHTML =
+      `<b style="color:${iso.stable ? '#34d399' : '#fbbf24'}">${iso.stable ? '● Bền' : '☢ Phóng xạ'}</b> • Số khối A = ${iso.a} (${el.z}p + ${nCnt}n) — ${iso.info}`;
+    document.getElementById("hudIsotopeLabel").textContent = iso.label;
+    atom.baseZ = el.z; atom.p = el.z; atom.n = nCnt; atom.e = el.z;
+    syncSandboxUI();
+    setTimeout(() => drawIsoDecayCurve(iso), 30);
+  };
+  isos.forEach((iso, i) => {
+    const b = document.createElement("button"); b.className = "iso-btn"; b.textContent = iso.label;
+    b.addEventListener("click", () => setIso(i)); isoList.appendChild(b);
+  });
+  setIso(el.z === 1 ? 0 : Math.floor(isos.length/2));
+
+  const modal = document.getElementById("elModal");
+  const wasClosed = !modal.classList.contains("open");
+  modal.classList.add("open");
+  setTimeout(resizeAtomCanvas, 20);
+  if (wasClosed) requestAnimationFrame(drawAtom);
+}
+document.getElementById("favModalBtn").addEventListener("click", () => {
+  if (favorites.has(currentZ)) favorites.delete(currentZ); else favorites.add(currentZ);
+  document.getElementById("favModalBtn").textContent = favorites.has(currentZ) ? "★" : "☆";
+  saveFavs(); updateTableVisuals();
+  showToast(favorites.has(currentZ) ? `Đã lưu ${ELEMENTS[currentZ-1].sym}` : `Đã bỏ lưu ${ELEMENTS[currentZ-1].sym}`);
+});
+const closeModal = () => document.getElementById("elModal").classList.remove("open");
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+document.getElementById("elModal").addEventListener("click", e => { if (e.target.id === "elModal") closeModal(); });
+document.getElementById("prevElBtn").addEventListener("click", () => openModal(currentZ > 1 ? currentZ - 1 : 118));
+document.getElementById("nextElBtn").addEventListener("click", () => openModal(currentZ < 118 ? currentZ + 1 : 1));
+document.getElementById("quickCompareBtn").addEventListener("click", () => {
+  const s1 = document.getElementById("cmp1");
+  s1.value = currentZ;
+  s1.dispatchEvent(new Event("change"));
+  closeModal();
+  document.querySelector('[data-tab="compare"]').click();
+  showToast(`Đã nạp ${ELEMENTS[currentZ-1].sym} vào So sánh`);
+});
+window.addEventListener("keydown", e => {
+  if (!document.getElementById("elModal").classList.contains("open")) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key === "ArrowLeft") openModal(currentZ > 1 ? currentZ - 1 : 118);
+  if (e.key === "ArrowRight") openModal(currentZ < 118 ? currentZ + 1 : 1);
+});
+
+// ==================== TABS ====================
+document.querySelectorAll("#mainTabs .tab-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#mainTabs .tab-btn").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+  if (b.dataset.tab === "trends") setTimeout(drawTrends, 30);
+  if (b.dataset.tab === "lab") setTimeout(drawDecayLab, 30);
+  if (b.dataset.tab === "bond") setTimeout(updateBondSim, 30);
+  if (b.dataset.tab === "thermo") setTimeout(updateThermo, 30);
+  if (b.dataset.tab === "spectra") setTimeout(() => selectSpectrum(curSpec), 30);
+}));
+
+// ==================== BOND & LEWIS SIMULATOR ====================
+const bondCanvas = document.getElementById("bondCanvas");
+const bCtx = bondCanvas.getContext("2d");
+let bondAnimT = 0, bondType = "covalent-polar";
+
+function initBondSim() {
+  const s1 = document.getElementById("bondEl1"), s2 = document.getElementById("bondEl2");
+  const opts = ELEMENTS.filter(e => e.z <= 54).map(e => `<option value="${e.z}">${e.z}. ${e.sym} (${e.en ?? "—"})</option>`).join("");
+  s1.innerHTML = opts; s2.innerHTML = opts;
+  s1.value = 11; s2.value = 17;
+
+  const presets = [["Na","Cl"],["H","O"],["C","O"],["Mg","Cl"],["N","H"],["H","Cl"]];
+  const pw = document.getElementById("bondPresets");
+  pw.innerHTML = presets.map(([a,b]) => `<button class="chip" data-p="${a}-${b}">${a} + ${b}</button>`).join("");
+  pw.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+    const [a,b] = btn.dataset.p.split("-");
+    s1.value = EL_MAP[a].z; s2.value = EL_MAP[b].z; updateBondSim();
+  }));
+  s1.addEventListener("change", updateBondSim);
+  s2.addEventListener("change", updateBondSim);
+  updateBondSim();
+  requestAnimationFrame(loopBondCanvas);
+}
+
+function updateBondSim() {
+  const e1 = ELEMENTS[Number(document.getElementById("bondEl1").value) - 1];
+  const e2 = ELEMENTS[Number(document.getElementById("bondEl2").value) - 1];
+  const chi1 = e1.en ?? 1.2, chi2 = e2.en ?? 1.2;
+  const delta = Math.abs(chi1 - chi2);
+  let clsName = "Cộng hóa trị không cực", explain = "Hai nguyên tử dùng chung cặp electron gần như đối xứng.";
+  bondType = "nonpolar";
+  if (delta >= 1.7) {
+    clsName = "Liên kết Ion"; bondType = "ionic";
+    explain = `Δχ = ${delta.toFixed(2)} ≥ 1.7: nguyên tử có độ âm điện cao hơn có xu hướng nhận electron tạo anion, nguyên tử kia tạo cation.`;
+  } else if (delta >= 0.4) {
+    clsName = "Cộng hóa trị phân cực"; bondType = "polar";
+    explain = `0.4 ≤ Δχ = ${delta.toFixed(2)} < 1.7: cặp electron dùng chung bị lệch về phía ${chi1 > chi2 ? e1.sym : e2.sym} (δ⁻).`;
+  }
+  const v1 = e1.shells[e1.shells.length - 1] || 1;
+  const v2 = e2.shells[e2.shells.length - 1] || 1;
+  document.getElementById("lewisDiagram").innerHTML =
+    `<div><span style="color:#38bdf8">${e1.sym}</span> <span style="color:#fbbf24">${bondType==="ionic"?"→":"∶"}</span> <span style="color:#f472b6">${e2.sym}</span></div>
+     <div style="font-size:12px;font-family:sans-serif;color:var(--text-dim);letter-spacing:0;">e hóa trị: ${e1.sym} (${v1}e) • ${e2.sym} (${v2}e)</div>`;
+  document.getElementById("bondMetrics").innerHTML = `
+    <div class="info-item"><div class="k">Δχ (Pauling)</div><div class="v">${delta.toFixed(2)}</div></div>
+    <div class="info-item"><div class="k">Phân loại</div><div class="v">${clsName}</div></div>
+  `;
+  document.getElementById("bondExplain").textContent = explain;
+}
+
+function loopBondCanvas() {
+  bondAnimT += 0.03;
+  if (document.getElementById("tab-bond").classList.contains("active")) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = bondCanvas.getBoundingClientRect();
+    if (r.width && r.height) {
+      bondCanvas.width = r.width * dpr; bondCanvas.height = r.height * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = r.width, h = r.height, cy = h / 2;
+      const e1 = ELEMENTS[Number(document.getElementById("bondEl1").value) - 1];
+      const e2 = ELEMENTS[Number(document.getElementById("bondEl2").value) - 1];
+      bCtx.clearRect(0, 0, w, h);
+
+      const x1 = w * 0.32, x2 = w * 0.68;
+      const prog = (Math.sin(bondAnimT) + 1) / 2;
+      const ex = bondType === "ionic" ? (x1 + (x2 - x1) * prog) : ((x1 + x2) / 2 + Math.cos(bondAnimT*2) * (bondType === "polar" ? 28 : 14));
+      const ey = cy + Math.sin(bondAnimT*2) * 20;
+
+      bCtx.strokeStyle = "rgba(56,189,248,0.28)";
+      bCtx.beginPath(); bCtx.arc(x1, cy, 56, 0, Math.PI*2); bCtx.stroke();
+      bCtx.beginPath(); bCtx.arc(x2, cy, 56, 0, Math.PI*2); bCtx.stroke();
+
+      const drawNode = (x, sym, col) => {
+        bCtx.beginPath(); bCtx.arc(x, cy, 30, 0, Math.PI*2);
+        bCtx.fillStyle = col; bCtx.fill();
+        bCtx.fillStyle = "#fff"; bCtx.font = "bold 18px Segoe UI"; bCtx.textAlign = "center"; bCtx.textBaseline = "middle";
+        bCtx.fillText(sym, x, cy);
+      };
+      drawNode(x1, e1.sym, "#0284c7");
+      drawNode(x2, e2.sym, "#9333ea");
+
+      bCtx.beginPath(); bCtx.arc(ex, ey, 7, 0, Math.PI*2);
+      bCtx.fillStyle = "#22d3ee"; bCtx.shadowColor = "#22d3ee"; bCtx.shadowBlur = 12; bCtx.fill(); bCtx.shadowBlur = 0;
+    }
+  }
+  requestAnimationFrame(loopBondCanvas);
+}
+
+// ==================== AUFBAU & ORBITAL BOX ====================
+const SUBSHELLS = [
+  ["1s",1],["2s",1],["2p",3],["3s",1],["3p",3],["4s",1],["3d",5],["4p",3],
+  ["5s",1],["4d",5],["5p",3],["6s",1],["4f",7],["5d",5],["6p",3],["7s",1],["5f",7],["6d",5],["7p",3]
+];
+const AUFBAU_EXC = {
+  24:{"3d":5,"4s":1}, 29:{"3d":10,"4s":1}, 42:{"4d":5,"5s":1}, 47:{"4d":10,"5s":1}, 79:{"5d":10,"6s":1}
+};
+function initAufbau() {
+  const sel = document.getElementById("aufbauEl");
+  sel.innerHTML = ELEMENTS.map(e => `<option value="${e.z}">${e.z}. ${e.sym} — ${e.vi}</option>`).join("");
+  sel.value = 26;
+  sel.addEventListener("change", renderAufbau);
+  document.getElementById("aufbauCharge").addEventListener("change", renderAufbau);
+  renderAufbau();
+}
+function renderAufbau() {
+  const el = ELEMENTS[Number(document.getElementById("aufbauEl").value) - 1];
+  const charge = Number(document.getElementById("aufbauCharge").value);
+  const eTotal = Math.max(0, Math.min(118, el.z - charge));
+
+  const fill = {}; let rem = eTotal;
+  for (const [name, boxes] of SUBSHELLS) {
+    const cap = boxes * 2, take = Math.min(rem, cap);
+    fill[name] = take; rem -= take;
+  }
+  if (charge === 0 && AUFBAU_EXC[el.z]) {
+    const exc = AUFBAU_EXC[el.z];
+    const sumExc = Object.values(exc).reduce((a,b)=>a+b,0);
+    const keys = Object.keys(exc);
+    const origSum = keys.reduce((a,k)=>a+(fill[k]||0),0);
+    if (sumExc === origSum) Object.assign(fill, exc);
+  }
+  const maxN = Math.max(1, ...SUBSHELLS.filter(([n]) => (fill[n]||0) > 0).map(([n]) => Number(n[0])));
+  document.getElementById("aufbauSummary").innerHTML =
+    `<b>${el.sym}</b> (Z=${el.z}, điện tích ${charge===0?"0":(charge>0?charge+"+":Math.abs(charge)+"-")}) • Tổng electron: <b style="color:var(--accent)">${eTotal}e</b> • Lớp hóa trị cao nhất: <b>n = ${maxN}</b>`;
+
+  const wrap = document.getElementById("aufbauBoxes"); wrap.innerHTML = "";
+  SUBSHELLS.forEach(([name, boxCount]) => {
+    const count = fill[name] || 0;
+    if (count === 0 && Number(name[0]) > maxN) return;
+    const isVal = Number(name[0]) === maxN && count > 0;
+    const spins = Array(boxCount).fill(0); let r = count;
+    for (let i = 0; i < boxCount && r > 0; i++) { spins[i]++; r--; }
+    for (let i = 0; i < boxCount && r > 0; i++) { spins[i]++; r--; }
+    const card = document.createElement("div");
+    card.className = "sub-card" + (isVal ? " valence" : "");
+    card.innerHTML = `<div class="sub-title"><span>${name}</span><span>${count}e</span></div><div class="boxes">${spins.map(s => `<div class="orb-box">${s===2?"↑↓":s===1?"↑":""}</div>`).join("")}</div>`;
+    wrap.appendChild(card);
+  });
+}
+
+// ==================== LAB (MOL, GAS, DECAY) ====================
+function updateLab() {
+  const M = Math.max(0.001, Number(document.getElementById("molM").value) || 1);
+  const n = Number(document.getElementById("molN").value) || 0;
+  document.getElementById("molRes").innerHTML =
+    `Khối lượng m: <b>${(n*M).toFixed(3)} g</b><br>Thể tích STP (22.4 L/mol): <b>${(n*22.4).toFixed(3)} L</b><br>Số phân tử/nguyên tử: <b>${(n*6.022e23).toExponential(3)}</b>`;
+
+  const R = 0.082057;
+  const gN = Number(document.getElementById("gasN").value) || 1;
+  const gT = Number(document.getElementById("gasT").value) || 298.15;
+  const gV = Number(document.getElementById("gasV").value) || 24.47;
+  const solve = document.getElementById("gasSolve").value;
+  document.getElementById("gasRes").innerHTML = solve === "P"
+    ? `P = nRT/V = <b>${((gN*R*gT)/(gV||1)).toFixed(4)} atm</b>`
+    : solve === "V"
+      ? `V = nRT/P = <b>${(gN*R*gT).toFixed(4)} L</b> (tại P=1 atm)`
+      : `T = PV/(nR) = <b>${((1*gV)/(gN*R||1)).toFixed(2)} K</b> (tại P=1 atm)`;
+  drawDecayLab();
+}
+function drawDecayLab() {
+  const N0 = Math.max(1, Number(document.getElementById("decN0").value) || 1000);
+  const T = Math.max(0.001, Number(document.getElementById("decHalf").value) || 5730);
+  const tCur = Math.max(0, Number(document.getElementById("decT").value) || 0);
+  const remCur = N0 * Math.pow(0.5, tCur / T);
+  document.getElementById("decSummary").textContent = `Còn lại N(t) = ${remCur.toFixed(2)} (${((remCur/N0)*100).toFixed(2)}%)`;
+
+  const c = document.getElementById("decayLabCanvas"), ctx = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  c.width = r.width * dpr; c.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height, pad = { l:46, r:16, t:16, b:28 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  ctx.clearRect(0, 0, w, h);
+
+  const maxT = Math.max(T * 5, tCur * 1.2);
+  ctx.strokeStyle = "rgba(148,163,184,0.22)";
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t+ph); ctx.lineTo(pad.l+pw, pad.t+ph); ctx.stroke();
+
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const k = i / 100, val = N0 * Math.pow(0.5, (k * maxT) / T);
+    const x = pad.l + k * pw, y = pad.t + ph - (val / N0) * ph;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(pad.l + Math.min(1, tCur / maxT) * pw, pad.t + ph - (remCur / N0) * ph, 5, 0, Math.PI*2);
+  ctx.fillStyle = "#fbbf24"; ctx.fill();
+}
+["molM","molN","gasN","gasT","gasV","gasSolve","decN0","decHalf","decT"].forEach(id =>
+  document.getElementById(id).addEventListener("input", updateLab)
+);
+
+// ==================== NEW: THERMODYNAMICS & ARRHENIUS ====================
+function initThermo() {
+  const presets = [
+    ["Tổng hợp NH₃", -92.4, -198.8],
+    ["Nung đá vôi CaCO₃", 178.3, 160.5],
+    ["Tan chảy nước đá", 6.01, 22.0],
+    ["Đốt cháy C", -393.5, 2.9]
+  ];
+  const pw = document.getElementById("hessPresets");
+  pw.innerHTML = presets.map(([lbl, h, s]) => `<button class="chip" data-h="${h}" data-s="${s}">${lbl}</button>`).join("");
+  pw.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    document.getElementById("thH").value = b.dataset.h;
+    document.getElementById("thS").value = b.dataset.s;
+    updateThermo();
+  }));
+  ["thH","thS","thT","arrA","arrEa","arrT"].forEach(id => document.getElementById(id).addEventListener("input", updateThermo));
+  updateThermo();
+}
+function updateThermo() {
+  const H = Number(document.getElementById("thH").value) || 0;
+  const S = Number(document.getElementById("thS").value) || 0;
+  const T = Number(document.getElementById("thT").value) || 298;
+  document.getElementById("thTLabel").textContent = `${T} K (${(T-273.15).toFixed(1)} °C)`;
+  const G = H - T * (S / 1000);
+  const verdict = G < 0 ? `<b style="color:var(--ok)">Tự diễn biến (ΔG &lt; 0)</b>`
+    : G > 0 ? `<b style="color:var(--bad)">Không tự diễn biến (ΔG &gt; 0)</b>`
+    : `<b style="color:var(--warn)">Trạng thái cân bằng (ΔG = 0)</b>`;
+  const tCrit = S !== 0 ? (H * 1000 / S) : null;
+  document.getElementById("thRes").innerHTML =
+    `ΔG = <b>${G.toFixed(2)} kJ/mol</b> → ${verdict}<br>` +
+    (tCrit && tCrit > 0 ? `Nhiệt độ chuyển chiều: <b>T = ${tCrit.toFixed(1)} K (${(tCrit-273.15).toFixed(1)} °C)</b>` : `Không đổi dấu theo nhiệt độ.`);
+
+  const A = Number(document.getElementById("arrA").value) || 1e11;
+  const Ea = (Number(document.getElementById("arrEa").value) || 0) * 1000;
+  const Ta = Number(document.getElementById("arrT").value) || 298;
+  document.getElementById("arrTLabel").textContent = `${Ta} K (${(Ta-273.15).toFixed(1)} °C)`;
+  const kVal = A * Math.exp(-Ea / (8.31446 * Ta));
+  const kVal10 = A * Math.exp(-Ea / (8.31446 * (Ta + 10)));
+  document.getElementById("arrRes").innerHTML =
+    `Hằng số tốc độ k = <b>${kVal.toExponential(3)} s⁻¹</b><br>Tăng thêm 10 K → tốc độ tăng khoảng <b>${kVal > 0 ? (kVal10/kVal).toFixed(2) : "—"} lần</b>.`;
+
+  const c = document.getElementById("thermoCanvas"), r = c.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height, pad = {l:54, r:16, t:16, b:28}, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  ctx.clearRect(0, 0, w, h);
+
+  const gMin = Math.min(H - 100*(S/1000), H - 1200*(S/1000), -10);
+  const gMax = Math.max(H - 100*(S/1000), H - 1200*(S/1000), 10);
+  const span = (gMax - gMin) || 1;
+  const Y = val => pad.t + ph - ((val - gMin) / span) * ph;
+  const X = temp => pad.l + ((temp - 100) / 1100) * pw;
+
+  // zero line
+  const y0 = Y(0);
+  ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "10.5px Segoe UI";
+  ctx.fillText("0 kJ", 12, y0 + 4);
+  ctx.fillText("100 K", pad.l, h - 8);
+  ctx.fillText("1200 K", w - 52, h - 8);
+
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(100), Y(H - 100*(S/1000))); ctx.lineTo(X(1200), Y(H - 1200*(S/1000))); ctx.stroke();
+  ctx.fillStyle = G < 0 ? "#34d399" : "#f43f5e";
+  ctx.beginPath(); ctx.arc(X(T), Y(G), 6, 0, Math.PI*2); ctx.fill();
+}
+
+// ==================== NEW: EMISSION SPECTRA TAB ====================
+let curSpec = "H";
+function initSpectra() {
+  const wrap = document.getElementById("specChips");
+  wrap.innerHTML = Object.keys(SPECTRA).map(sym => `<button class="chip${sym===curSpec?" active":""}" data-sym="${sym}">${sym} — ${EL_MAP[sym].vi}</button>`).join("");
+  wrap.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => selectSpectrum(b.dataset.sym)));
+  selectSpectrum(curSpec);
+}
+function selectSpectrum(sym) {
+  curSpec = sym;
+  const sp = SPECTRA[sym], el = EL_MAP[sym];
+  document.querySelectorAll("#specChips .chip").forEach(b => b.classList.toggle("active", b.dataset.sym === sym));
+  const sw = document.getElementById("flameSwatch");
+  sw.style.background = `radial-gradient(circle, #fff 0%, ${sp.color} 55%, #000 100%)`;
+  sw.style.boxShadow = `0 0 26px ${sp.color}`;
+  document.getElementById("specMeta").innerHTML =
+    `<b style="font-size:17px;">${el.sym} — ${el.enName} (${el.vi})</b><br>` +
+    `Màu ngọn lửa (Flame Test): <b style="color:${sp.color}">${sp.flame}</b> • Số vạch hiển thị: <b>${sp.lines.length}</b>`;
+  drawSpectrumToCanvas(document.getElementById("specCanvas"), sp.lines, true);
+  document.getElementById("specLinesTable").innerHTML =
+    `<table class="data-table"><thead><tr><th>Màu</th><th>Bước sóng (nm)</th><th>Năng lượng photon (eV)</th></tr></thead><tbody>` +
+    sp.lines.map(nm => `<tr><td><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${nmToRgb(nm)};vertical-align:middle;"></span></td><td><b>${nm} nm</b></td><td>${(1239.84/nm).toFixed(2)} eV</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+// ==================== NEW: EQUILIBRIUM & LE CHATELIER ====================
+function initEqm() {
+  ["eqA","eqB","eqC","eqD","eqCA","eqCB","eqCC","eqCD","eqKc"].forEach(id => document.getElementById(id).addEventListener("input", updateEqm));
+  document.querySelectorAll("#lcButtons .btn-sm").forEach(b => b.addEventListener("click", () => runLeChatelier(b.dataset.lc)));
+  updateEqm();
+}
+function updateEqm() {
+  const a = +document.getElementById("eqA").value || 0, b = +document.getElementById("eqB").value || 0;
+  const c = +document.getElementById("eqC").value || 0, d = +document.getElementById("eqD").value || 0;
+  const cA = Math.max(1e-9, +document.getElementById("eqCA").value || 1), cB = Math.max(1e-9, +document.getElementById("eqCB").value || 1);
+  const cC = Math.max(1e-9, +document.getElementById("eqCC").value || 1), cD = Math.max(1e-9, +document.getElementById("eqCD").value || 1);
+  const Kc = Math.max(1e-9, +document.getElementById("eqKc").value || 1);
+  const Qc = (Math.pow(cC, c) * Math.pow(cD, d)) / (Math.pow(cA, a) * Math.pow(cB, b));
+  const msg = Qc < Kc * 0.999 ? `<b style="color:var(--ok)">Q<sub>c</sub> &lt; K<sub>c</sub> → Phản ứng dịch chuyển theo chiều THUẬN (tạo thêm sản phẩm)</b>`
+    : Qc > Kc * 1.001 ? `<b style="color:var(--warn)">Q<sub>c</sub> &gt; K<sub>c</sub> → Phản ứng dịch chuyển theo chiều NGHỊCH (tạo thêm chất tham gia)</b>`
+    : `<b style="color:var(--accent)">Q<sub>c</sub> = K<sub>c</sub> → Hệ đang ở trạng thái CÂN BẰNG</b>`;
+  document.getElementById("eqmRes").innerHTML = `Q<sub>c</sub> = <b>${Qc.toPrecision(4)}</b> | K<sub>c</sub> = <b>${Kc.toPrecision(4)}</b><br>${msg}`;
+}
+function runLeChatelier(action) {
+  const heat = document.getElementById("lcHeat").value;
+  const dn = Number(document.getElementById("lcGas").value);
+  let text = "", col = "var(--accent)";
+  if (action === "t_up") {
+    text = heat === "exo" ? "Tăng T (phản ứng tỏa nhiệt) → Cân bằng chuyển dịch theo chiều NGHỊCH (thu nhiệt)." : "Tăng T (phản ứng thu nhiệt) → Cân bằng chuyển dịch theo chiều THUẬN.";
+    col = heat === "exo" ? "var(--warn)" : "var(--ok)";
+  } else if (action === "t_dn") {
+    text = heat === "exo" ? "Giảm T (phản ứng tỏa nhiệt) → Cân bằng chuyển dịch theo chiều THUẬN (tỏa nhiệt)." : "Giảm T (phản ứng thu nhiệt) → Cân bằng chuyển dịch theo chiều NGHỊCH.";
+    col = heat === "exo" ? "var(--ok)" : "var(--warn)";
+  } else if (action === "p_up") {
+    text = dn < 0 ? "Tăng áp suất → Dịch chuyển sang phía ít mol khí hơn (chiều THUẬN)."
+      : dn > 0 ? "Tăng áp suất → Dịch chuyển sang phía ít mol khí hơn (chiều NGHỊCH)."
+      : "Δn = 0 → Thay đổi áp suất KHÔNG làm chuyển dịch cân bằng.";
+    col = dn < 0 ? "var(--ok)" : dn > 0 ? "var(--warn)" : "var(--accent)";
+  } else if (action === "p_dn") {
+    text = dn < 0 ? "Giảm áp suất → Dịch chuyển sang phía nhiều mol khí hơn (chiều NGHỊCH)."
+      : dn > 0 ? "Giảm áp suất → Dịch chuyển sang phía nhiều mol khí hơn (chiều THUẬN)."
+      : "Δn = 0 → Thay đổi áp suất KHÔNG làm chuyển dịch cân bằng.";
+    col = dn > 0 ? "var(--ok)" : dn < 0 ? "var(--warn)" : "var(--accent)";
+  } else if (action === "r_up") {
+    text = "Tăng nồng độ chất tham gia → Cân bằng chuyển dịch theo chiều THUẬN."; col = "var(--ok)";
+  } else if (action === "p_add") {
+    text = "Tăng nồng độ sản phẩm → Cân bằng chuyển dịch theo chiều NGHỊCH."; col = "var(--warn)";
+  } else {
+    text = "Chất xúc tác chỉ giúp hệ đạt cân bằng nhanh hơn, KHÔNG làm chuyển dịch cân bằng."; col = "var(--accent)";
+  }
+  const el = document.getElementById("lcResult");
+  el.style.borderColor = col; el.style.color = col; el.textContent = "➜ " + text;
+}
+
+// ==================== NEW: UNIT CONVERTERS ====================
+function updateConverters() {
+  const atm = Number(document.getElementById("convP").value) || 0;
+  document.getElementById("convPRes").innerHTML =
+    `= <b>${(atm*101.325).toFixed(3)} kPa</b> • <b>${(atm*1.01325).toFixed(4)} bar</b> • <b>${(atm*760).toFixed(2)} mmHg (Torr)</b>`;
+  const c = Number(document.getElementById("convT").value) || 0;
+  document.getElementById("convTRes").innerHTML =
+    `= <b>${(c+273.15).toFixed(2)} K</b> • <b>${(c*9/5+32).toFixed(2)} °F</b>`;
+  const kj = Number(document.getElementById("convE").value) || 0;
+  document.getElementById("convERes").innerHTML =
+    `= <b>${(kj*1000).toFixed(1)} J</b> • <b>${(kj/4.184).toFixed(3)} kcal</b> • <b>${(kj*6.2415e21).toExponential(3)} eV</b>`;
+}
+["convP","convT","convE"].forEach(id => document.getElementById(id).addEventListener("input", updateConverters));
+
+// ==================== COMPARE, MOLAR, BALANCER, SOLUBILITY, TRENDS ====================
+function initCompare() {
+  const s1 = document.getElementById("cmp1"), s2 = document.getElementById("cmp2"), s3 = document.getElementById("cmp3");
+  const opts = ELEMENTS.map(e => `<option value="${e.z}">${e.z}. ${e.sym} — ${e.vi}</option>`).join("");
+  s1.innerHTML = opts; s2.innerHTML = opts; s3.innerHTML = `<option value="0">— Không chọn —</option>` + opts;
+  s1.value = 1; s2.value = 26; s3.value = 79;
+  const render = () => {
+    const list = [s1, s2, s3].map(s => Number(s.value)).filter(v => v > 0).map(z => ELEMENTS[z-1]);
+    const colors = ["#38bdf8", "#a78bfa", "#34d399"];
+    const bar = (v, max, col) => `<div class="bar-bg"><div class="bar-fill" style="width:${Math.max(4, (Math.abs(v||0)/(max||1))*100)}%;background:${col};"></div></div>`;
+    const rows = [
+      ["Số hiệu Z", e => e.z, ""], ["Khối lượng", e => e.mass, " amu"], ["Độ âm điện", e => e.en, ""],
+      ["Bán kính", e => e.radius, " pm"], ["IE1", e => e.ie1, " kJ/mol"], ["Mật độ", e => e.density, " g/cm³"],
+      ["Nóng chảy", e => e.melt, " °C"], ["Điểm sôi", e => e.boil, " °C"], ["Hóa trị", e => e.valence, null]
+    ];
+    document.getElementById("compareOutput").innerHTML = `<table class="data-table"><thead><tr><th>Chỉ số</th>${list.map((e,i)=>`<th style="color:${colors[i]}">${e.sym} (${e.vi})</th>`).join("")}</tr></thead><tbody>${rows.map(([label,fn,unit])=>{const vals=list.map(fn);const isNum=unit!==null;const max=isNum?Math.max(...vals.map(v=>Math.abs(v||0)),1):1;return`<tr><td><b>${label}</b></td>${vals.map((v,i)=>`<td><b>${v??"—"}${v!==null&&unit?unit:""}</b>${isNum&&typeof v==="number"?bar(v,max,colors[i]):""}</td>`).join("")}</tr>`;}).join("")}</tbody></table>`;
+  };
+  [s1, s2, s3].forEach(s => s.addEventListener("change", render)); render();
+}
+
+function parsePart(str) {
+  str = str.replace(/\[/g,"(").replace(/\]/g,")").replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).replace(/\s/g,"");
+  if (!/^([A-Z][a-z]?|[()]|\d+)+$/.test(str)) throw new Error("Công thức có ký tự không hợp lệ (chú ý chữ hoa/thường)");
+  const stack = [{}], re = /([A-Z][a-z]?)|(\()|(\))|(\d+)/g;
+  let m, last = null;
+  while ((m = re.exec(str)) !== null) {
+    if (m[1]) { if (!EL_MAP[m[1]]) throw new Error(`Không tìm thấy nguyên tố "${m[1]}"`); stack[stack.length-1][m[1]] = (stack[stack.length-1][m[1]]||0)+1; last={t:"el",s:m[1]}; }
+    else if (m[2]) { stack.push({}); last={t:"o"}; }
+    else if (m[3]) { if (stack.length<2) throw new Error("Dấu ngoặc không hợp lệ"); last={t:"g",o:stack.pop()}; for (const [k,v] of Object.entries(last.o)) stack[stack.length-1][k]=(stack[stack.length-1][k]||0)+v; }
+    else if (m[4]) { const k=parseInt(m[4],10); if(last&&last.t==="el")stack[stack.length-1][last.s]+=k-1; else if(last&&last.t==="g")for(const[s,v]of Object.entries(last.o))stack[stack.length-1][s]+=v*(k-1); else throw new Error("Hệ số sai vị trí"); last=null; }
+  }
+  if (stack.length !== 1) throw new Error("Thiếu dấu ')'");
+  return stack[0];
+}
+function parseFormula(raw) {
+  const tot = {};
+  raw.split(/[.·]/).forEach(p => { p=p.trim(); if(!p)return; const ld=p.match(/^(\d+)(.*)$/); const mult=ld?parseInt(ld[1],10):1; const d=parsePart(ld?ld[2]:p); for(const[k,v]of Object.entries(d))tot[k]=(tot[k]||0)+v*mult; });
+  return tot;
+}
+function calcMolar() {
+  const raw = document.getElementById("formulaInput").value.trim(), out = document.getElementById("molarOutput");
+  if (!raw) { out.innerHTML = ""; return; }
+  try {
+    const cnts = parseFormula(raw); let total = 0;
+    const rows = Object.entries(cnts).map(([s,c]) => { const el=EL_MAP[s], sub=el.mass*c; total+=sub; return {el,c,sub}; });
+    out.innerHTML = `<div class="section-box" style="border-color:rgba(56,189,248,0.3);"><div style="font-size:12px;color:var(--text-dim);">Tổng phân tử khối <b>${raw}</b></div><div style="font-size:28px;font-weight:800;color:var(--accent);margin:2px 0 10px;">${total.toFixed(3)} g/mol</div><table class="data-table"><thead><tr><th>Nguyên tố</th><th>Số lượng</th><th>Khối lượng</th><th>%m</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.el.sym}</b> (${r.el.vi})</td><td>${r.c}</td><td>${r.sub.toFixed(3)}</td><td><b>${(r.sub/total*100).toFixed(2)}%</b></td></tr>`).join("")}</tbody></table></div>`;
+  } catch (err) { out.innerHTML = `<div class="section-box" style="border-color:var(--bad);color:var(--bad);">⚠ ${err.message}</div>`; }
+}
+function initMolar() {
+  const s = ["H2O","H2SO4","C6H12O6","Ca(OH)2","Fe2(SO4)3","CuSO4.5H2O","KMnO4"];
+  const w = document.getElementById("sampleFormulas");
+  w.innerHTML = s.map(f=>`<button class="chip" data-f="${f}">${f}</button>`).join("");
+  w.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{ document.getElementById("formulaInput").value=b.dataset.f; calcMolar(); }));
+  document.getElementById("calcMolarBtn").addEventListener("click", calcMolar); calcMolar();
+}
+
+const gcd = (a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;};
+const lcm = (a,b)=>(a===0n||b===0n)?0n:(a/gcd(a,b))*b;
+const frac = (n,d=1n)=>{if(d<0n){n=-n;d=-d;}const g=gcd(n,d);return{n:n/g,d:d/g};};
+const fAdd=(a,b)=>frac(a.n*b.d+b.n*a.d,a.d*b.d), fSub=(a,b)=>frac(a.n*b.d-b.n*a.d,a.d*b.d), fMul=(a,b)=>frac(a.n*b.n,a.d*b.d), fDiv=(a,b)=>frac(a.n*b.d,a.d*b.n);
+function balanceEquation() {
+  const raw = document.getElementById("eqInput").value.trim(), out = document.getElementById("balancerOutput");
+  try {
+    const parts = raw.split(/->|→|=/); if (parts.length !== 2) throw new Error("Cần đúng 1 dấu '->' hoặc '='");
+    const lhs = parts[0].split("+").map(s=>s.trim()).filter(Boolean), rhs = parts[1].split("+").map(s=>s.trim()).filter(Boolean);
+    const all = [...lhs, ...rhs].map(f=>f.replace(/^\d+\s*/,"")), parsed = all.map(parseFormula);
+    const elems = [...new Set(parsed.flatMap(o=>Object.keys(o)))], rows = elems.length, cols = all.length;
+    const M = Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>frac(BigInt(c<lhs.length?(parsed[c][elems[r]]||0):-(parsed[c][elems[r]]||0)),1n)));
+    let pr=0; const piv=[];
+    for(let c=0;c<cols&&pr<rows;c++){let sel=-1;for(let r=pr;r<rows;r++)if(M[r][c].n!==0n){sel=r;break;}if(sel===-1)continue;[M[pr],M[sel]]=[M[sel],M[pr]];const pv=M[pr][c];for(let j=c;j<cols;j++)M[pr][j]=fDiv(M[pr][j],pv);for(let r=0;r<rows;r++){if(r===pr||M[r][c].n===0n)continue;const fac=M[r][c];for(let j=c;j<cols;j++)M[r][j]=fSub(M[r][j],fMul(fac,M[pr][j]));}piv.push(c);pr++;}
+    const free=[]; for(let c=0;c<cols;c++)if(!piv.includes(c))free.push(c); if(!free.length)throw new Error("Không có nghiệm");
+    if(free.length>1)throw new Error("Phương trình có nhiều cách cân bằng, hãy tách thành từng phản ứng");
+    const sol=Array(cols).fill(frac(0n,1n)); sol[free[0]]=frac(1n,1n);
+    for(let i=piv.length-1;i>=0;i--){const pc=piv[i];let sum=frac(0n,1n);for(let j=pc+1;j<cols;j++)sum=fAdd(sum,fMul(M[i][j],sol[j]));sol[pc]=frac(-sum.n,sum.d);}
+    let L=1n; sol.forEach(x=>{L=lcm(L,x.d);}); let ints=sol.map(x=>(x.n*L)/x.d);
+    if(ints.every(v=>v<=0n))ints=ints.map(v=>-v); if(ints.some(v=>v<=0n))throw new Error("Không cân bằng được: kiểm tra lại chất tham gia và sản phẩm"); let G=ints.reduce((a,b)=>gcd(a,b)); ints=ints.map(v=>Number(v/G));
+    const fmt=(arr,off)=>arr.map((f,i)=>{const c=ints[off+i];return(c>1?`<b style="color:var(--accent)">${c}</b>`:"")+f.replace(/(\d+)/g,"<sub>$1</sub>");}).join(" + ");
+    out.innerHTML = `<div class="section-box" style="border-color:rgba(52,211,153,0.4);margin-bottom:10px;"><div style="font-size:11.5px;color:var(--ok);font-weight:700;margin-bottom:6px;">✓ ĐÃ CÂN BẰNG</div><div style="font-size:20px;font-weight:700;">${fmt(lhs,0)} → ${fmt(rhs,lhs.length)}</div></div>`;
+    stoich(out, all, parsed, ints, lhs.length);
+  } catch (err) { out.innerHTML = `<div class="section-box" style="border-color:var(--bad);color:var(--bad);">⚠ ${err.message}</div>`; }
+}
+function initBalancer() {
+  const samples = ["H2 + O2 -> H2O","Fe + O2 -> Fe3O4","Al + HCl -> AlCl3 + H2","KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O","Cu + HNO3 -> Cu(NO3)2 + NO + H2O","C2H6 + O2 -> CO2 + H2O"];
+  const w = document.getElementById("sampleEquations");
+  w.innerHTML = samples.map(eq=>`<button class="chip" data-eq="${eq}">${eq}</button>`).join("");
+  w.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.getElementById("eqInput").value=b.dataset.eq;balanceEquation();}));
+  document.getElementById("balanceBtn").addEventListener("click", balanceEquation); balanceEquation();
+}
+function initSolubility() {
+  const anions = ["OH⁻","Cl⁻","Br⁻","I⁻","SO₄²⁻","SO₃²⁻","CO₃²⁻","PO₄³⁻","NO₃⁻"];
+  const rows = [
+    ["K⁺, Na⁺, NH₄⁺",["T","T","T","T","T","T","T","T","T"]],["Ba²⁺",["T","T","T","T","K","K","K","K","T"]],
+    ["Ca²⁺",["I","T","T","T","I","K","K","K","T"]],["Mg²⁺",["K","T","T","T","T","I","K","K","T"]],
+    ["Al³⁺",["K","T","T","T","T","—","—","K","T"]],["Zn²⁺",["K","T","T","T","T","K","K","K","T"]],
+    ["Fe²⁺",["K","T","T","T","T","K","K","K","T"]],["Fe³⁺",["K","T","T","—","T","—","—","K","T"]],
+    ["Cu²⁺",["K","T","T","—","T","K","K","K","T"]],["Ag⁺",["—","K","K","K","I","K","K","K","T"]]
+  ];
+  document.getElementById("solubilityTable").innerHTML = `<thead><tr><th>Cation \\ Anion</th>${anions.map(a=>`<th>${a}</th>`).join("")}</tr></thead><tbody>${rows.map(([c,vals])=>`<tr><th style="text-align:left;">${c}</th>${vals.map(v=>`<td class="${v==="T"?"sol-T":v==="K"?"sol-K":v==="I"?"sol-I":"sol-P"}">${v}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+
+const tCanvas = document.getElementById("trendCanvas"), tCtx = tCanvas.getContext("2d");
+function drawTrends() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), rect = tCanvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  tCanvas.width = rect.width*dpr; tCanvas.height = rect.height*dpr; tCtx.setTransform(dpr,0,0,dpr,0,0);
+  const metric = document.getElementById("trendMetric").value, type = document.getElementById("trendType").value;
+  const w = rect.width, h = rect.height, pad = {l:54,r:20,t:22,b:36}, pw = w-pad.l-pad.r, ph = h-pad.t-pad.b;
+  const vals = ELEMENTS.map(e=>e[metric]).filter(v=>typeof v==="number");
+  const minV = Math.min(...vals), maxV = Math.max(...vals), span = (maxV-minV)||1;
+  tCtx.clearRect(0,0,w,h);
+  tCtx.strokeStyle = "rgba(148,163,184,0.16)"; tCtx.fillStyle = "#94a3b8"; tCtx.font = "11px Segoe UI";
+  for (let i=0;i<=5;i++){const y=pad.t+ph-(i/5)*ph;tCtx.beginPath();tCtx.moveTo(pad.l,y);tCtx.lineTo(w-pad.r,y);tCtx.stroke();tCtx.fillText((minV+(i/5)*span).toFixed(metric==="en"?1:0),6,y+4);}
+  for (let z=10;z<=118;z+=10){const x=pad.l+((z-1)/117)*pw;tCtx.fillText(String(z),x-6,h-12);}
+  if (type==="bar"){
+    const bw=Math.max(2,pw/118-1);
+    ELEMENTS.forEach((e,i)=>{if(typeof e[metric]!=="number")return;const x=pad.l+(i/117)*pw-bw/2,bh=((e[metric]-minV)/span)*ph;tCtx.fillStyle=CATEGORIES[e.cat].color;tCtx.fillRect(x,pad.t+ph-bh,bw,Math.max(2,bh));});
+  } else {
+    tCtx.beginPath(); let st=false;
+    ELEMENTS.forEach((e,i)=>{if(typeof e[metric]!=="number")return;const x=pad.l+(i/117)*pw,y=pad.t+ph-((e[metric]-minV)/span)*ph;if(!st){tCtx.moveTo(x,y);st=true;}else tCtx.lineTo(x,y);});
+    tCtx.strokeStyle="#38bdf8"; tCtx.lineWidth=2; tCtx.stroke();
+    ELEMENTS.forEach((e,i)=>{if(typeof e[metric]!=="number")return;const x=pad.l+(i/117)*pw,y=pad.t+ph-((e[metric]-minV)/span)*ph;tCtx.beginPath();tCtx.arc(x,y,2.8,0,Math.PI*2);tCtx.fillStyle=CATEGORIES[e.cat].color;tCtx.fill();});
+  }
+}
+tCanvas.addEventListener("pointermove", e => {
+  const r=tCanvas.getBoundingClientRect(), idx=Math.round(((e.clientX-r.left-54)/(r.width-74))*117);
+  if(idx>=0&&idx<118){const el=ELEMENTS[idx],m=document.getElementById("trendMetric").value;document.getElementById("trendTooltip").textContent=`Z=${el.z} • ${el.sym} (${el.vi}): ${el[m]??"—"}`;}
+});
+document.getElementById("trendMetric").addEventListener("change", drawTrends);
+document.getElementById("trendType").addEventListener("change", drawTrends);
+
+// ==================== QUIZ ====================
+let qScore=0, qStreak=0, qTotal=0, qMode="mix", qDiff="medium", qLocked=false, qTimeLeft=20, qTimerId=null;
+const missedQuestions = [];
+const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+
+function startTimer() {
+  clearInterval(qTimerId);
+  qTimeLeft = qDiff === "easy" ? 25 : (qDiff === "medium" ? 20 : 15);
+  document.getElementById("qTimer").textContent = qTimeLeft + "s";
+  qTimerId = setInterval(() => {
+    if (qLocked || document.hidden || !document.getElementById("tab-quiz").classList.contains("active")) return;
+    qTimeLeft--;
+    document.getElementById("qTimer").textContent = qTimeLeft + "s";
+    if (qTimeLeft <= 0) {
+      qLocked = true; qTotal++; qStreak = 0;
+      document.getElementById("quizFeedback").innerHTML = `<span style="color:var(--warn);">⏱ Hết giờ!</span>`;
+      document.getElementById("qStreak").textContent = qStreak; document.getElementById("qTotal").textContent = qTotal;
+      clearInterval(qTimerId);
+    }
+  }, 1000);
+}
+function renderMissed() {
+  document.getElementById("missedCount").textContent = missedQuestions.length;
+  if (!missedQuestions.length) { document.getElementById("missedList").textContent = "Chưa có câu sai nào."; return; }
+  document.getElementById("missedList").innerHTML = missedQuestions.slice(-8).reverse().map(m =>
+    `<div>• <b>${m.q}</b> → Đáp án: <span style="color:var(--ok)">${m.ans}</span> (bạn chọn: <span style="color:var(--bad)">${m.picked}</span>)</div>`
+  ).join("");
+}
+function nextQuiz() {
+  qLocked = false; document.getElementById("quizFeedback").textContent = "";
+  const maxZ = qDiff === "easy" ? 36 : (qDiff === "medium" ? 86 : 118);
+  const pool = ELEMENTS.slice(0, maxZ);
+  const el = pool[Math.floor(Math.random() * pool.length)];
+  const modes = qMode === "mix" ? ["sym","pn","cat"] : [qMode];
+  const m = modes[Math.floor(Math.random() * modes.length)];
+  let qText = "", correct = "", opts = [];
+  if (m === "sym") { qText = `Ký hiệu hóa học của "${el.enName} (${el.vi})"?`; correct = el.sym; opts = shuffle([correct, ...shuffle(pool.filter(x=>x.z!==el.z)).slice(0,3).map(x=>x.sym)]); }
+  else if (m === "pn") { const nCnt = Math.round(el.mass) - el.z; qText = `${el.sym} (Z=${el.z}, A≈${Math.round(el.mass)}) có khoảng bao nhiêu neutron?`; correct = String(nCnt); opts = shuffle([correct, String(nCnt+1), String(Math.max(0,nCnt-1)), String(nCnt+2)]); }
+  else { qText = `${el.sym} (${el.vi}) thuộc nhóm phân loại nào?`; correct = CATEGORIES[el.cat].label; const labels = Object.values(CATEGORIES).map(c=>c.label); opts = shuffle([correct, ...shuffle(labels.filter(l=>l!==correct)).slice(0,3)]); }
+
+  document.getElementById("quizQuestion").textContent = qText;
+  const wrap = document.getElementById("quizOptions"); wrap.innerHTML = "";
+  opts.forEach(o => {
+    const b = document.createElement("button"); b.className = "quiz-opt"; b.textContent = o;
+    b.addEventListener("click", () => {
+      if (qLocked) return; qLocked = true; qTotal++; clearInterval(qTimerId);
+      if (o === correct) { b.classList.add("correct"); qScore += (qDiff==="hard"?20:10); qStreak++; document.getElementById("quizFeedback").innerHTML = `<span style="color:var(--ok);">✓ Chính xác!</span>`; }
+      else { b.classList.add("wrong"); qStreak = 0; wrap.querySelectorAll(".quiz-opt").forEach(x=>{if(x.textContent===correct)x.classList.add("correct");}); missedQuestions.push({q:qText,ans:correct,picked:o}); renderMissed(); document.getElementById("quizFeedback").innerHTML = `<span style="color:var(--bad);">✕ Đáp án đúng: <b>${correct}</b></span>`; }
+      document.getElementById("qScore").textContent = qScore; document.getElementById("qStreak").textContent = qStreak; document.getElementById("qTotal").textContent = qTotal;
+    });
+    wrap.appendChild(b);
+  });
+  startTimer();
+}
+document.querySelectorAll("#quizModes .chip").forEach(b=>b.addEventListener("click",()=>{qMode=b.dataset.mode;document.querySelectorAll("#quizModes .chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");nextQuiz();}));
+document.querySelectorAll("#quizDiffs .chip").forEach(b=>b.addEventListener("click",()=>{qDiff=b.dataset.diff;document.querySelectorAll("#quizDiffs .chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");nextQuiz();}));
+document.getElementById("nextQuizBtn").addEventListener("click", nextQuiz);
+
+// ==================== STOICHIOMETRY ====================
+function stoich(out, all, parsed, ints, nL) {
+  const M = parsed.map(o => Object.entries(o).reduce((t,[s,c]) => t + EL_MAP[s].mass*c, 0));
+  const box = document.createElement("div"); box.className = "section-box";
+  box.innerHTML = `<div class="section-title">Tính theo phương trình</div><p style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">Nhập khối lượng (g) của một hoặc nhiều chất tham gia.</p>` +
+    all.slice(0,nL).map((f,i) => `<label style="display:inline-block;margin:0 10px 8px 0">${f} <input class="ui-input" type="number" min="0" step="any" data-i="${i}" style="width:110px"></label>`).join("") + `<div aria-live="polite" style="line-height:1.7"></div>`;
+  const res = box.lastElementChild, inputs = [...box.querySelectorAll("input")];
+  box.addEventListener("input", () => {
+    const given = inputs.map((x,i) => ({i, n: parseFloat(x.value)/M[i]})).filter(g => g.n > 0);
+    if (!given.length) { res.textContent = ""; return; }
+    const xi = Math.min(...given.map(g => g.n/ints[g.i]));
+    const lim = given.find(g => g.n/ints[g.i] === xi);
+    res.innerHTML = (given.length > 1 ? `Chất hết trước: <b>${all[lim.i]}</b><br>` : "") + all.map((f,i) => {
+      const g = given.find(v => v.i === i), left = g ? (g.n - xi*ints[i])*M[i] : 0;
+      return `${f}: ${i<nL?"phản ứng":"tạo thành"} <b>${(xi*ints[i]).toFixed(4)} mol</b> = ${(xi*ints[i]*M[i]).toFixed(3)} g` + (left > 0.0005 ? `, dư ${left.toFixed(3)} g` : "");
+    }).join("<br>");
+  });
+  out.appendChild(box);
+}
+
+// ==================== pH & TITRATION ====================
+const phEl = id => document.getElementById(id);
+function phAt(Ka, Ca, Va, Cb, Vb) {
+  const ca = Ca*Va/(Va+Vb), na = Cb*Vb/(Va+Vb);
+  let lo = -1, hi = 15;
+  for (let i=0;i<60;i++) { const m=(lo+hi)/2, h=10**-m; if (h + na - 1e-14/h - ca*Ka/(Ka+h) > 0) lo=m; else hi=m; }
+  return lo;
+}
+function drawPH() {
+  const Ka=+phEl("phAcid").value, Ca=+phEl("phCa").value, Va=+phEl("phVa").value, Cb=+phEl("phCb").value;
+  if (!(Ca>0 && Va>0 && Cb>0)) { phEl("phRes").textContent = "Nhập các giá trị lớn hơn 0."; return; }
+  const eq = Ca*Va/Cb, max = eq*2, sl = phEl("phVb"); sl.max = max; sl.step = max/400;
+  const vb = +sl.value, ph = phAt(Ka,Ca,Va,Cb,vb);
+  phEl("phVbText").textContent = vb.toFixed(2)+" mL";
+  phEl("phRes").textContent = `pH = ${ph.toFixed(2)}  |  điểm tương đương ở ${eq.toFixed(2)} mL (pH ${phAt(Ka,Ca,Va,Cb,eq).toFixed(2)})`;
+  const c = phEl("phCanvas"), r = c.getBoundingClientRect(); if (!r.width) return;
+  const d = window.devicePixelRatio||1, g = c.getContext("2d"), w=r.width, h=r.height;
+  c.width=w*d; c.height=h*d; g.scale(d,d);
+  const X = v => 30+(w-40)*v/max, Y = p => h-22-(h-32)*p/14;
+  g.font="11px sans-serif"; g.fillStyle="#94a3b8"; g.strokeStyle="#33415580";
+  for (let p=0;p<=14;p+=2) { g.fillText(p,6,Y(p)+4); g.beginPath(); g.moveTo(30,Y(p)); g.lineTo(w-10,Y(p)); g.stroke(); }
+  g.fillText("0",30,h-6); g.fillText(max.toFixed(1)+" mL",w-55,h-6);
+  g.strokeStyle="#38bdf8"; g.lineWidth=2.5; g.beginPath();
+  for (let i=0;i<=200;i++) { const v=max*i/200; i?g.lineTo(X(v),Y(phAt(Ka,Ca,Va,Cb,v))):g.moveTo(X(v),Y(phAt(Ka,Ca,Va,Cb,v))); }
+  g.stroke();
+  g.fillStyle="#fbbf24"; g.beginPath(); g.arc(X(eq),Y(phAt(Ka,Ca,Va,Cb,eq)),4,0,7); g.fill();
+  g.fillStyle="#f43f5e"; g.beginPath(); g.arc(X(vb),Y(ph),6,0,7); g.fill();
+}
+["phAcid","phCa","phVa","phCb","phVb"].forEach(id => phEl(id).addEventListener("input", drawPH));
+document.querySelector('[data-tab="ph"]').addEventListener("click", () => setTimeout(drawPH, 30));
+
+// ==================== 3D MOLECULES ====================
+const MOLS = [
+  ["H₂O","Gấp khúc","104.5°","Có cực",[["O",0,0,0],["H",.76,.59,0],["H",-.76,.59,0]],[[0,1],[0,2]]],
+  ["CO₂","Thẳng","180°","Không cực",[["C",0,0,0],["O",-1.1,0,0],["O",1.1,0,0]],[[0,1,2],[0,2,2]]],
+  ["CH₄","Tứ diện","109.5°","Không cực",[["C",0,0,0],["H",.63,.63,.63],["H",-.63,-.63,.63],["H",-.63,.63,-.63],["H",.63,-.63,-.63]],[[0,1],[0,2],[0,3],[0,4]]],
+  ["NH₃","Chóp tam giác","107°","Có cực",[["N",0,0,.2],["H",.94,0,-.33],["H",-.47,.81,-.33],["H",-.47,-.81,-.33]],[[0,1],[0,2],[0,3]]],
+  ["HCl","Thẳng","180°","Có cực",[["Cl",-.3,0,0],["H",.9,0,0]],[[0,1]]],
+  ["O₂","Thẳng","180°","Không cực",[["O",-.6,0,0],["O",.6,0,0]],[[0,1,2]]],
+  ["N₂","Thẳng","180°","Không cực",[["N",-.55,0,0],["N",.55,0,0]],[[0,1,3]]],
+  ["BF₃","Tam giác phẳng","120°","Không cực",[["B",0,0,0],["F",1.1,0,0],["F",-.55,.95,0],["F",-.55,-.95,0]],[[0,1],[0,2],[0,3]]],
+  ["SO₂","Gấp khúc","119°","Có cực",[["S",0,0,0],["O",1.04,.6,0],["O",-1.04,.6,0]],[[0,1,2],[0,2,2]]],
+  ["C₂H₄","Phẳng","120°","Không cực",[["C",-.65,0,0],["C",.65,0,0],["H",-1.2,.9,0],["H",-1.2,-.9,0],["H",1.2,.9,0],["H",1.2,-.9,0]],[[0,1,2],[0,2],[0,3],[1,4],[1,5]]],
+  ["C₂H₂","Thẳng","180°","Không cực",[["C",-.6,0,0],["C",.6,0,0],["H",-1.6,0,0],["H",1.6,0,0]],[[0,1,3],[0,2],[1,3]]],
+  ["SF₆","Bát diện","90°","Không cực",[["S",0,0,0],["F",1.1,0,0],["F",-1.1,0,0],["F",0,1.1,0],["F",0,-1.1,0],["F",0,0,1.1],["F",0,0,-1.1]],[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6]]],
+  ["PCl₅","Lưỡng chóp tam giác","90° / 120°","Không cực",[["P",0,0,0],["Cl",1.15,0,0],["Cl",-.58,1,0],["Cl",-.58,-1,0],["Cl",0,0,1.25],["Cl",0,0,-1.25]],[[0,1],[0,2],[0,3],[0,4],[0,6]]],
+  ["H₂S","Gấp khúc","92°","Có cực",[["S",0,0,0],["H",.72,.7,0],["H",-.72,.7,0]],[[0,1],[0,2]]],
+  ["CCl₄","Tứ diện","109.5°","Không cực",[["C",0,0,0],["Cl",.75,.75,.75],["Cl",-.75,-.75,.75],["Cl",-.75,.75,-.75],["Cl",.75,-.75,-.75]],[[0,1],[0,2],[0,3],[0,4]]],
+  ["O₃","Gấp khúc","117°","Có cực",[["O",0,0,0],["O",1.02,.59,0],["O",-1.02,.59,0]],[[0,1,2],[0,2]]]
+];
+const MOL_COL = {H:"#f8fafc",C:"#64748b",O:"#ef4444",N:"#3b82f6",Cl:"#22c55e",F:"#a3e635",B:"#f97316",S:"#facc15",P:"#fb923c"};
+const MOL_R = {H:11,C:17,O:16,N:16,Cl:20,F:14,B:16,S:19,P:19};
+let mIdx = 0, mRx = .4, mRy = .6, mDrag = null, mRaf = 0;
+function drawMol() {
+  const c = phEl("molCanvas"), r = c.getBoundingClientRect(); if (!r.width) return;
+  const d = window.devicePixelRatio||1, g = c.getContext("2d"), w=r.width, h=r.height;
+  c.width=w*d; c.height=h*d; g.scale(d,d);
+  const [,,,, atoms, bonds] = MOLS[mIdx], sc = Math.min(w,h)*.24;
+  const P = atoms.map(([s,x,y,z]) => {
+    const x1=x*Math.cos(mRy)+z*Math.sin(mRy), z1=-x*Math.sin(mRy)+z*Math.cos(mRy);
+    const y2=y*Math.cos(mRx)-z1*Math.sin(mRx), z2=y*Math.sin(mRx)+z1*Math.cos(mRx), k=4/(4+z2*.4);
+    return {s, x:w/2+x1*sc*k, y:h/2-y2*sc*k, z:z2, r:(MOL_R[s]||15)*k};
+  });
+  const items = [
+    ...bonds.map(([a,b,o=1]) => ({z:(P[a].z+P[b].z)/2+.01, f(){
+      const dx=P[b].x-P[a].x, dy=P[b].y-P[a].y, l=Math.hypot(dx,dy)||1, nx=-dy/l*5, ny=dx/l*5;
+      g.strokeStyle="#cbd5e1"; g.lineWidth=3.5;
+      for (let i=0;i<o;i++) { const t=i-(o-1)/2; g.beginPath(); g.moveTo(P[a].x+nx*t,P[a].y+ny*t); g.lineTo(P[b].x+nx*t,P[b].y+ny*t); g.stroke(); }
+    }})),
+    ...P.map(a => ({z:a.z, f(){
+      const gr=g.createRadialGradient(a.x-a.r*.3,a.y-a.r*.3,a.r*.1,a.x,a.y,a.r);
+      gr.addColorStop(0,"#fff"); gr.addColorStop(.35,MOL_COL[a.s]||"#38bdf8"); gr.addColorStop(1,"#0f172a");
+      g.fillStyle=gr; g.beginPath(); g.arc(a.x,a.y,a.r,0,7); g.fill();
+      g.fillStyle=a.s==="H"?"#0f172a":"#fff"; g.font=`bold ${Math.round(a.r*.85)}px sans-serif`;
+      g.textAlign="center"; g.textBaseline="middle"; g.fillText(a.s,a.x,a.y);
+    }}))
+  ];
+  items.sort((a,b)=>b.z-a.z).forEach(o=>o.f());
+}
+function molSpin() {
+  if (!mDrag && phEl("tab-mol").classList.contains("active")) { mRy += .008; drawMol(); }
+  mRaf = requestAnimationFrame(molSpin);
+}
+function pickMol(i) {
+  mIdx = i;
+  const [n,sh,an,po] = MOLS[i];
+  phEl("molInfo").innerHTML = `<b style="font-size:18px">${n}</b> — ${sh} &nbsp;|&nbsp; Góc liên kết: <b>${an}</b> &nbsp;|&nbsp; ${po}`;
+  phEl("molList").querySelectorAll(".chip").forEach((b,j) => b.classList.toggle("active", j===i));
+  drawMol();
+}
+MOLS.forEach((m,i) => { const b=document.createElement("button"); b.className="chip"; b.textContent=m[0]; b.onclick=()=>pickMol(i); phEl("molList").appendChild(b); });
+const mc = phEl("molCanvas");
+mc.addEventListener("pointerdown", e => { mDrag=[e.clientX,e.clientY]; mc.setPointerCapture(e.pointerId); });
+mc.addEventListener("pointermove", e => { if (!mDrag) return; mRy+=(e.clientX-mDrag[0])*.012; mRx+=(e.clientY-mDrag[1])*.012; mDrag=[e.clientX,e.clientY]; drawMol(); });
+["pointerup","pointercancel"].forEach(ev => mc.addEventListener(ev, () => mDrag=null));
+document.querySelector('[data-tab="mol"]').addEventListener("click", () => { setTimeout(()=>pickMol(mIdx), 30); if (!mRaf) molSpin(); });
+
+// ==================== GALVANIC CELL ====================
+const HALF = [["Li",-3.04,1],["K",-2.93,1],["Ca",-2.87,2],["Na",-2.71,1],["Mg",-2.37,2],["Al",-1.66,3],["Zn",-0.76,2],["Cr",-0.74,3],["Fe",-0.44,2],["Ni",-0.26,2],["Sn",-0.14,2],["Pb",-0.13,2],["H₂",0,2],["Cu",0.34,2],["Ag",0.80,1],["Hg",0.85,2],["Au",1.50,3]];
+const hm = {}; HALF.forEach((h,i) => hm[h[0]] = i);
+["cellA","cellB"].forEach((id,k) => { const s=phEl(id); HALF.forEach((h,i) => s.add(new Option(`${h[0]} (E° = ${h[1]} V)`, i))); s.value = k?hm.Cu:hm.Zn; });
+const E_of = ([,E0,n], c) => E0 + 0.0592/n*Math.log10(c);
+function calcCell() {
+  const a=HALF[phEl("cellA").value], b=HALF[phEl("cellB").value], ca=+phEl("cellCa").value, cb=+phEl("cellCb").value;
+  if (!(ca>0 && cb>0)) { phEl("cellRes").textContent="Nhập nồng độ lớn hơn 0."; return; }
+  const Ea=E_of(a,ca), Eb=E_of(b,cb), [an,ca2,Ean,Eca] = Ea<=Eb?[a,b,Ea,Eb]:[b,a,Eb,Ea];
+  const dE = Eca-Ean, dG = -an[2]*ca2[2]*96.485*dE;
+  phEl("cellRes").innerHTML = `Cực âm (−) oxi hoá: <b>${an[0]}</b> (E = ${Ean.toFixed(3)} V)<br>Cực dương (+) khử: <b>${ca2[0]}</b> (E = ${Eca.toFixed(3)} V)<br>Suất điện động: <b style="color:var(--ok);font-size:19px">E = ${dE.toFixed(3)} V</b> &nbsp;|&nbsp; ΔG = ${dG.toFixed(1)} kJ/mol`;
+}
+["cellA","cellB","cellCa","cellCb"].forEach(id => phEl(id).addEventListener("input", calcCell));
+calcCell();
+
+// ==================== ORGANIC ====================
+const ORG = [
+  ["Ankan",n=>[n,2*n+2,0],["met","et","prop","but","pent","hex","hept","oct","non","đec"],"an",1],
+  ["Anken",n=>[n,2*n,0],["","et","prop","but","pent","hex","hept","oct","non","đec"],"en",2],
+  ["Ankin",n=>[n,2*n-2,0],["","et","prop","but","pent","hex","hept","oct","non","đec"],"in",2],
+  ["Ancol no đơn",n=>[n,2*n+2,1],["met","et","prop","but","pent","hex","hept","oct","non","đec"],"anol",1],
+  ["Axit cacboxylic",n=>[n,2*n,2],["fomic","axetic","propionic","butiric","valeric"],"",1]
+];
+const sub = n => String(n).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[d]);
+const fmtC = (c,h,o) => `C${c>1?sub(c):""}H${sub(h)}${o?`O${o>1?sub(o):""}`:""}`;
+ORG.forEach((o,i) => phEl("orgType").add(new Option(o[0],i)));
+function fillOrgN() {
+  const o=ORG[phEl("orgType").value], s=phEl("orgN"), old=+s.value; s.innerHTML="";
+  for (let n=o[4]; n<=o[2].length; n++) s.add(new Option(n,n));
+  s.value = Math.min(Math.max(old||o[4],o[4]),o[2].length); calcOrg();
+}
+function calcOrg() {
+  const [t,fn,pr,sf] = ORG[phEl("orgType").value], n=+phEl("orgN").value, [c,h,o]=fn(n);
+  const M = c*12.011+h*1.008+o*15.999, o2 = 2*c+h/2-o, k = o2%2?2:1, co = k>1?2:"";
+  const name = sf ? pr[n-1]+sf : "axit "+pr[n-1];
+  phEl("orgRes").innerHTML = `<b style="font-size:19px">${fmtC(c,h,o)}</b> — ${name} (${t})<br>M = <b>${M.toFixed(2)} g/mol</b> &nbsp;|&nbsp; %C = ${(c*12.011/M*100).toFixed(1)}% &nbsp;|&nbsp; %H = ${(h*1.008/M*100).toFixed(1)}%` +
+    (o?` &nbsp;|&nbsp; %O = ${(o*15.999/M*100).toFixed(1)}%`:"") +
+    `<br>Đốt cháy: ${co}${fmtC(c,h,o)} + <b>${k*o2/2}</b>O₂ → <b>${k*c}</b>CO₂ + <b>${k*h/2}</b>H₂O`;
+}
+phEl("orgType").addEventListener("change", fillOrgN); phEl("orgN").addEventListener("change", calcOrg); fillOrgN();
+
+// ==================== ACTIVITY SERIES ====================
+const ACT = ["K","Na","Ba","Ca","Mg","Al","Zn","Fe","Ni","Sn","Pb","H","Cu","Hg","Ag","Pt","Au"];
+const ACT_W = ["K","Na","Ba","Ca"];
+ACT.filter(x=>x!=="H").forEach(m => phEl("actM").add(new Option(m,m)));
+["nước (H₂O)","axit (HCl, H₂SO₄ loãng)",...ACT.filter(x=>x!=="H").map(m=>"muối của "+m)].forEach((t,i) => phEl("actS").add(new Option(t,i)));
+phEl("actM").value="Fe"; phEl("actS").value=ACT.indexOf("Cu")+1;
+function calcAct() {
+  const m=phEl("actM").value, s=+phEl("actS").value, im=ACT.indexOf(m);
+  let ok, why;
+  if (s===0) { ok=ACT_W.includes(m); why=ok?`${m} là kim loại kiềm / kiềm thổ, tác dụng với nước giải phóng H₂ và tạo kiềm.`:`${m} không tác dụng với nước ở điều kiện thường.`; }
+  else if (s===1) { ok=im<ACT.indexOf("H"); why=ok?`${m} đứng trước H nên đẩy được H₂ ra khỏi axit loãng.`:`${m} đứng sau H nên không tác dụng với axit loãng không có tính oxi hoá.`; }
+  else {
+    const t=ACT.filter(x=>x!=="H")[s-2];
+    if (m===t) { ok=false; why="Cùng một kim loại."; }
+    else if (ACT_W.includes(m)) { ok=false; why=`${m} tác dụng với nước trước, tạo kiềm rồi mới kết tủa hiđroxit của ${t} — không đẩy ${t} ra được.`; }
+    else { ok=im<ACT.indexOf(t); why=ok?`${m} đứng trước ${t} nên đẩy ${t} ra khỏi dung dịch muối.`:`${m} đứng sau ${t} nên không xảy ra phản ứng.`; }
+  }
+  phEl("actRes").innerHTML = `<b style="color:var(${ok?"--ok":"--bad"});font-size:18px">${ok?"✓ Có phản ứng":"✗ Không phản ứng"}</b><br>${why}`;
+}
+phEl("actM").addEventListener("change", calcAct); phEl("actS").addEventListener("change", calcAct); calcAct();
+
+// ==================== FARADAY & DILUTION ====================
+const FAR = [["Cu (Cu²⁺ → Cu)",63.546,2],["Ag (Ag⁺ → Ag)",107.868,1],["Fe (Fe²⁺ → Fe)",55.845,2],["Zn (Zn²⁺ → Zn)",65.38,2],["Al (Al³⁺ → Al)",26.982,3],["H₂ (2H⁺ → H₂)",2.016,2,1],["O₂ (H₂O → O₂)",31.999,4,1],["Cl₂ (2Cl⁻ → Cl₂)",70.906,2,1]];
+FAR.forEach((f,i) => phEl("farX").add(new Option(f[0],i)));
+function calcFar() {
+  const [,M,z,gas]=FAR[phEl("farX").value], I=+phEl("farI").value, t=+phEl("farT").value;
+  if (!(I>0 && t>0)) { phEl("farRes").textContent="Nhập cường độ dòng và thời gian lớn hơn 0."; return; }
+  const q=I*t*60, n=q/(z*96485), m=n*M;
+  phEl("farRes").innerHTML = `Điện lượng Q = <b>${q.toFixed(0)} C</b><br>Số mol n = <b>${n.toFixed(4)} mol</b><br>Khối lượng m = <b style="color:var(--ok);font-size:19px">${m.toFixed(3)} g</b>` + (gas?`<br>Thể tích khí ở đktc ≈ <b>${(n*22.414).toFixed(3)} L</b>`:"");
+}
+["farX","farI","farT"].forEach(id => phEl(id).addEventListener("input", calcFar)); calcFar();
+function calcDil() {
+  const c1=+phEl("dilC1").value, v1=+phEl("dilV1").value, c2=+phEl("dilC2").value;
+  if (!(c1>0 && v1>0 && c2>0)) { phEl("dilRes").textContent="Nhập các giá trị lớn hơn 0."; return; }
+  const v2=c1*v1/c2;
+  phEl("dilRes").innerHTML = c2>c1 ? "Không pha loãng để tăng nồng độ được." : `Thể tích cuối V₂ = <b>${v2.toFixed(1)} mL</b> — thêm <b>${(v2-v1).toFixed(1)} mL</b> nước.`;
+}
+["dilC1","dilV1","dilC2"].forEach(id => phEl(id).addEventListener("input", calcDil)); calcDil();
+
+// ==================== FLASHCARDS ====================
+let cKnown = new Set(), cEl=null, cFlip=false;
+try {
+  const storedCards = JSON.parse(localStorage.getItem("cv_cards") || "[]");
+  if (Array.isArray(storedCards)) cKnown = new Set(storedCards.filter(n => Number.isInteger(n) && n >= 1 && n <= 118));
+} catch (_) { cKnown = new Set(); }
+const cSave = () => { try { localStorage.setItem("cv_cards", JSON.stringify([...cKnown])); } catch (_) { showToast("Không thể lưu thẻ: bộ nhớ trình duyệt đã đầy hoặc bị chặn."); } };
+function cNext() {
+  const max=+phEl("cardMax").value, pool=ELEMENTS.slice(0,max), left=pool.filter(e=>!cKnown.has(e.z));
+  phEl("cardProg").textContent = `Đã thuộc ${pool.length-left.length} / ${max}`;
+  if (!left.length) { cEl=null; phEl("cardFace").textContent="Bạn đã thuộc hết phạm vi này! 🎉"; return; }
+  cEl=left[Math.floor(Math.random()*left.length)]; cFlip=false; cShow();
+}
+function cShow() {
+  if (!cEl) return;
+  phEl("cardFace").innerHTML = cFlip ? `<b>${cEl.sym} — ${cEl.vi}</b><br>${cEl.enName}<br>Z = ${cEl.z} · M = ${cEl.mass}<br>${CATEGORIES[cEl.cat].label}` : `<span style="font-size:48px;font-weight:800">${cEl.sym}</span><br><span style="font-size:13px;opacity:.85">Bấm để lật thẻ</span>`;
+}
+phEl("cardFace").onclick = () => { if (cEl) { cFlip=!cFlip; cShow(); } };
+phEl("cardYes").onclick = () => { if (cEl) { cKnown.add(cEl.z); cSave(); cNext(); } };
+phEl("cardNo").onclick = cNext;
+phEl("cardReset").onclick = () => { const m=+phEl("cardMax").value; for (let z=1;z<=m;z++) cKnown.delete(z); cSave(); cNext(); };
+phEl("cardMax").onchange = cNext; cNext();
+
+// ==================== INIT ====================
+renderCatFilters(); renderPeriodicTable(); saveFavs(); updateTableVisuals();
+initBondSim(); initAufbau(); updateLab(); initThermo(); initSpectra(); initEqm(); updateConverters();
+initCompare(); initMolar(); initBalancer(); initSolubility(); nextQuiz();
+window.addEventListener("resize", () => {
+  if (document.getElementById("elModal").classList.contains("open")) resizeAtomCanvas();
+  if (document.getElementById("tab-trends").classList.contains("active")) drawTrends();
+  if (document.getElementById("tab-lab").classList.contains("active")) drawDecayLab();
+  if (document.getElementById("tab-thermo").classList.contains("active")) updateThermo();
+  if (document.getElementById("tab-spectra").classList.contains("active")) selectSpectrum(curSpec);
+});
+window.addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  if (e.key === "/" && !typing) {
+    e.preventDefault(); document.querySelector('[data-tab="ptable"]').click(); phEl("searchInput").focus();
+  }
+  if (e.key === "?" && !typing) { e.preventDefault(); openUtilities(); }
+  if (e.key === "Escape") {
+    document.getElementById("utilityBackdrop").classList.remove("open");
+    document.getElementById("elModal").classList.remove("open");
+  }
+});
+
+// ==================== DATA BACKUP, RESTORE & HELP ====================
+const utilityBackdrop = document.getElementById("utilityBackdrop");
+const utilityDialog = utilityBackdrop.querySelector(".utility-dialog");
+function openUtilities() {
+  utilityBackdrop.classList.add("open");
+  utilityDialog.focus();
+}
+function closeUtilities() {
+  utilityBackdrop.classList.remove("open");
+  document.getElementById("openUtilities").focus();
+}
+document.getElementById("openUtilities").addEventListener("click", openUtilities);
+document.getElementById("closeUtilities").addEventListener("click", closeUtilities);
+utilityBackdrop.addEventListener("click", e => { if (e.target === utilityBackdrop) closeUtilities(); });
+
+function getAppBackup() {
+  const data = {};
+  for (let i=0; i<localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith("chemverse_") || key.startsWith("cv_"))) data[key] = localStorage.getItem(key);
+  }
+  return { app: "ChemVerse Ultimate", version: "3.1", exportedAt: new Date().toISOString(), data };
+}
+document.getElementById("exportBackup").addEventListener("click", () => {
+  try {
+    const blob = new Blob([JSON.stringify(getAppBackup(), null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = `chemverse-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    showToast("Đã xuất bản sao lưu dữ liệu.");
+  } catch (err) { showToast("Không thể xuất dữ liệu: " + err.message); }
+});
+document.getElementById("importBackup").addEventListener("click", () => document.getElementById("backupFile").click());
+document.getElementById("backupFile").addEventListener("change", async e => {
+  const file = e.target.files?.[0]; if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text());
+    if (!backup || backup.app !== "ChemVerse Ultimate" || !backup.data || typeof backup.data !== "object" || Array.isArray(backup.data)) throw new Error("Tệp không phải bản sao lưu ChemVerse hợp lệ.");
+    const allowed = Object.keys(backup.data).filter(k => (k.startsWith("chemverse_") || k.startsWith("cv_")) && typeof backup.data[k] === "string");
+    if (!allowed.length) throw new Error("Không tìm thấy dữ liệu hợp lệ trong bản sao lưu.");
+    if (!confirm(`Khôi phục ${allowed.length} mục dữ liệu? Dữ liệu cùng khóa hiện tại sẽ bị ghi đè.`)) return;
+    allowed.forEach(k => localStorage.setItem(k, backup.data[k]));
+    alert("Đã khôi phục dữ liệu. Trang sẽ tải lại để áp dụng.");
+    location.reload();
+  } catch (err) { alert("Không thể khôi phục: " + err.message); }
+  finally { e.target.value = ""; }
+});
+document.getElementById("clearAppData").addEventListener("click", () => {
+  if (!confirm("Xóa toàn bộ mục ChemVerse đã lưu trên trình duyệt này? Thao tác không thể hoàn tác nếu chưa sao lưu.")) return;
+  const keys = [];
+  for (let i=0; i<localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith("chemverse_") || key.startsWith("cv_"))) keys.push(key);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  alert("Đã xóa dữ liệu đã lưu. Trang sẽ tải lại.");
+  location.reload();
+});
+
+// Keep unexpected runtime failures visible instead of silently leaving a broken tool.
+window.addEventListener("error", e => {
+  if (typeof showToast === "function") showToast("Có lỗi trong ứng dụng. Hãy tải lại trang nếu chức năng bị gián đoạn.");
+});
+window.addEventListener("unhandledrejection", () => {
+  if (typeof showToast === "function") showToast("Một tác vụ không hoàn tất. Vui lòng thử lại.");
+});
+</script>
+</body>
+</html>
